@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { buildMarkets, reapplyMarkets, writeMarkets } from '../../scripts/markets/apply.js'
 import { parseGermanList } from '../../scripts/markets/de/parse.js'
@@ -17,6 +17,9 @@ import {
 } from '../../scripts/types.js'
 import { DATA_ROOT, REPO_ROOT } from '../helpers/releases.js'
 import { copySeason, snapshot } from '../helpers/season-repo.js'
+
+// Whole seasons against a 503-row list: 2 seconds each here, more on CI.
+vi.setConfig({ testTimeout: 30_000 })
 
 const NOW = '2027-02-10T15:31:02.000Z'
 const now = (): string => NOW
