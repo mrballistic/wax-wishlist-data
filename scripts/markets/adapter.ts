@@ -9,6 +9,13 @@ export interface MarketListLink {
   body?: Buffer
 }
 
+/** No list to be had, and why. */
+export interface MarketListMissing {
+  missing: string
+  /** Nobody looked: this season's list can't be found by itself, only merged by hand. */
+  manual?: true
+}
+
 /** A row the adapter left out on purpose, and why. Shown in the report. */
 export interface SkippedRow {
   /** "Artist: Title (format)", as a human would look it up. */
@@ -33,8 +40,11 @@ export interface MarketAdapter {
   minRows: number
   /** Share of rows that must match releases.json, or the list is another event's. */
   minMatchShare: number
-  /** The list for this season, or null while none is published. */
-  discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | null>
+  /** The list for this season, or why there is none to read. Throws when the source can't be reached. */
+  discover(
+    seasonId: string,
+    fetchImpl?: typeof fetch,
+  ): Promise<MarketListLink | MarketListMissing>
   /** Throws when the source doesn't look as expected. */
   parse(body: Buffer): Promise<ParsedMarketList>
 }

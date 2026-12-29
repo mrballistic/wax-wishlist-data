@@ -106,7 +106,9 @@ Terms used below:
 - **FR-032.** The gate, the site repair, and the recordstoreday.com daily refresh shall never read or write `extras.json` rows, as they already skip UK exclusives.
 - **FR-033.** `.github/workflows/ingest-market.yml` shall expose `workflow_dispatch` inputs `season-id`, `market`, `listUrl` (optional), and `allow-removals` (off by default, FR-027), and shall share the `refresh-art` concurrency group.
 - **FR-034.** `scripts/watch-markets.ts` and `.github/workflows/watch-markets.yml` shall run daily at 15:30 UTC, after `watch-uk`. For the upcoming season and each adapter, the watcher calls `discover`, and merges when the list URL or ETag differs from the saved `markets/<code>.json`.
-- **FR-035.** `watch-markets` shall exit quietly when the season's US list isn't published, when `discover` returns `null`, or on `MarketListMismatchError`. Any other failure shall open one issue per season and market, titled `watch-markets: could not merge the <code> list for <season>`, which the next clean run closes.
+- **FR-035.** `watch-markets` shall exit quietly when the season's US list isn't published, when `discover` finds no list, or on `MarketListMismatchError`.
+  - The last two are failures once a list has been merged for the season, and from 30 days before the event: a block page, a redesign or a moved address looks the same as a list that isn't up yet. A season `discover` never looks for (`manual`) is always quiet.
+  - A failure shall change no saved data and shall open one issue per season and market, titled `watch-markets: could not merge the <code> list for <season>`. No second one opens while it is open, and the next clean run closes it.
 - **FR-036.** `scripts/bundle-season.ts` shall copy `extras.json` (when present) and `markets.json` into the app bundle output beside `releases.json`.
 - **FR-037.** The repo shall publish `docs/samples/2026-april-with-de/` holding a real merged `releases.json`, `extras.json`, and season object for 2026 April with the German list, for the apps to use as a test fixture. The live `releases/2026-april/` files are not modified by this step.
 
@@ -328,6 +330,12 @@ export interface MarketListLink {
   body?: Buffer
 }
 
+export interface MarketListMissing {
+  missing: string
+  /** This season's list can't be found by itself, only merged by hand. */
+  manual?: true
+}
+
 export interface ParsedMarketList {
   rows: MarketRow[]
   /** Rows left out on purpose, and why (FR-028). */
@@ -340,8 +348,8 @@ export interface MarketAdapter {
   minRows: number
   /** Share of rows that must match releases.json, or the list is another event's. */
   minMatchShare: number
-  /** The list for this season, or null while none is published. */
-  discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | null>
+  /** The list for this season, or why there is none to read. */
+  discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | MarketListMissing>
   parse(body: Buffer): Promise<ParsedMarketList>
 }
 ```

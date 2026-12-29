@@ -24,12 +24,17 @@ export const germany: MarketAdapter = {
   minMatchShare: 0.3,
   async discover(seasonId, fetchImpl = fetch) {
     const url = germanListUrl(seasonId)
-    if (!url) return null
+    if (!url) return { missing: 'the list is a news post at a dated address', manual: true }
     const page = await fetchList(url, fetchImpl)
+    if (!page) return { missing: `${url} was not found` }
     // WordPress sends an unknown address on to its best guess, which could be
-    // last year's list. A page without a table went up before its list did.
-    if (!page || !page.url.includes(seasonId.slice(0, 4))) return null
-    if (!hasTable(page.body.toString('utf8'))) return null
+    // last year's list.
+    if (!page.url.includes(seasonId.slice(0, 4))) {
+      return { missing: `${url} leads to ${page.url}` }
+    }
+    // A page put up before its list, or a block page or a redesign: the
+    // watcher knows which of these to expect.
+    if (!hasTable(page.body.toString('utf8'))) return { missing: `${url} has no table` }
     // The site sends no ETag, so the watcher has to compare the rows.
     return { url, body: page.body, ...(page.etag ? { etag: page.etag } : {}) }
   },

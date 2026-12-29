@@ -52,7 +52,7 @@ function deps(list: Partial<ParsedMarketList>, over: Partial<IngestMarketDeps> =
     code: 'de',
     minRows: 5,
     minMatchShare: 0.3,
-    discover: async () => null,
+    discover: async () => ({ missing: 'not used here' }),
     parse: vi.fn(async () => ({ rows: [], skipped: [], ...list })),
   }
   return {

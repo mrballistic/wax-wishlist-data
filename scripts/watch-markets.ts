@@ -18,7 +18,7 @@ export const marketIssueTitle = (market: string, seasonId: string): string =>
   `watch-markets: could not merge the ${market} list for ${seasonId}`
 
 export type MarketOutcome =
-  | { kind: 'not-listed'; market: string }
+  | { kind: 'not-listed'; market: string; reason: string }
   | { kind: 'other-event'; market: string; reason: string }
   | { kind: 'unchanged'; market: string; url: string }
   | { kind: 'merged'; market: string; url: string; result: MarketMergeResult }
@@ -39,15 +39,29 @@ export interface WatchMarketsDeps {
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : JSON.stringify(err))
 
+/** By this many days before the event a list should be up; the 2026 April one was up 73 days before. */
+export const EXPECTED_DAYS_BEFORE = 30
+
 async function checkMarket(
   adapter: MarketAdapter,
-  seasonId: string,
+  season: { id: string; date: string },
   opts: { repoRoot: string; dryRun?: boolean | undefined },
   deps: WatchMarketsDeps,
 ): Promise<MarketOutcome> {
   const market = adapter.code
+  const seasonId = season.id
+  // Having no list to merge is normal, until it isn't: then it's a failure.
+  const overdue =
+    Date.parse(season.date) - Date.parse(deps.today()) <= EXPECTED_DAYS_BEFORE * 86_400_000
+      ? `the event is on ${season.date}`
+      : null
   const link = await adapter.discover(seasonId)
-  if (!link) return { kind: 'not-listed', market }
+  if ('missing' in link) {
+    const merged = (await loadMarketList(opts.repoRoot, seasonId, market)) !== null
+    const problem = merged ? 'a list was already merged' : overdue
+    if (problem && !link.manual) throw new Error(`No list found: ${link.missing}, but ${problem}.`)
+    return { kind: 'not-listed', market, reason: link.missing }
+  }
 
   const saved = await loadMarketList(opts.repoRoot, seasonId, market)
   if (saved && link.etag && saved.sourceUrl === link.url && saved.etag === link.etag) {
@@ -71,6 +85,7 @@ async function checkMarket(
       : { kind: 'unchanged', market, url: link.url }
   } catch (err) {
     if (err instanceof MarketListMismatchError) {
+      if (overdue) throw new Error(`${err.message} But ${overdue}.`)
       return { kind: 'other-event', market, reason: err.message }
     }
     throw err
@@ -80,8 +95,8 @@ async function checkMarket(
 /**
  * One run for the upcoming season (current.json): for each extra market, find
  * its list and merge it when it's new or revised. Waits quietly before the US
- * list is published, before a market's list is, and while a market still shows
- * another event's. A failure opens one issue per season and market, which the
+ * list is published, and, until 30 days before the event, before a market's list
+ * is and while a market still shows another event's. A failure opens one issue per season and market, which the
  * next clean run closes, and doesn't stop the other markets.
  */
 export async function runWatchMarkets(
@@ -102,7 +117,7 @@ export async function runWatchMarkets(
     const title = marketIssueTitle(adapter.code, seasonId)
     let outcome: MarketOutcome
     try {
-      outcome = await checkMarket(adapter, seasonId, opts, deps)
+      outcome = await checkMarket(adapter, current, opts, deps)
     } catch (error) {
       outcome = { kind: 'failed', market: adapter.code, error }
     }
@@ -140,7 +155,7 @@ function describe(o: WatchMarketsOutcome): string[] {
   return o.markets.map((m) => {
     switch (m.kind) {
       case 'not-listed':
-        return `${o.seasonId}: no ${m.market} list found yet.`
+        return `${o.seasonId}: no ${m.market} list to merge: ${m.reason}.`
       case 'other-event':
         return `${o.seasonId}: the ${m.market} list looks like another event’s; waiting for the new one. ${m.reason}`
       case 'unchanged':

@@ -13,7 +13,7 @@ import {
 } from '../scripts/watch-markets.js'
 
 import { DATA_ROOT } from './helpers/releases.js'
-import { copySeason } from './helpers/season-repo.js'
+import { copySeason, snapshot } from './helpers/season-repo.js'
 
 const SEASON = '2026-april'
 const LINK: MarketListLink = { url: 'https://example.com/liste', etag: '"e1"' }
@@ -122,13 +122,64 @@ describe('runWatchMarkets', () => {
       return out
     }
     expect(await run({ today: () => '2026-04-19' })).toEqual(['no-season'])
-    expect(await run({ adapters: [adapter('de', async () => null)] })).toEqual(['not-listed'])
+    expect(await run({ adapters: [adapter('de', async () => ({ missing: 'no table' }))] })).toEqual(['not-listed'])
     const mismatch = async (): Promise<never> => {
       throw new MarketListMismatchError('7%')
     }
     expect(await run({ ingest: mismatch })).toEqual(['other-event'])
     await writeCurrent('2027-april')
     expect(await run({})).toEqual(['no-us-list'])
+  })
+
+  describe('when the page stops showing a list', () => {
+    const gone = { adapters: [adapter('de', async () => ({ missing: 'no table on the page' }))] }
+    const mismatch = {
+      ingest: vi.fn(async (): Promise<never> => {
+        throw new MarketListMismatchError('Only 7% match')
+      }),
+    }
+    const run = async (over: Partial<WatchMarketsDeps>) => {
+      const d = deps(over)
+      const out = kinds(await runWatchMarkets({ repoRoot: repo }, d))
+      return { out, d }
+    }
+
+    it('opens the issue once a list has been merged, and changes nothing', async () => {
+      await save()
+      const before = await snapshot(repo)
+      const { out, d } = await run(gone)
+      expect(out).toEqual(['failed'])
+      expect(d.issues.ensure).toHaveBeenCalledWith(
+        marketIssueTitle('de', SEASON),
+        expect.stringMatching(/no table on the page.*already merged/),
+      )
+      expect(d.ingest).not.toHaveBeenCalled()
+      expect(await snapshot(repo)).toEqual(before)
+    })
+
+    // The season's date is 2026-04-18.
+    it.each([
+      ['2026-03-18', gone, ['not-listed']],
+      ['2026-03-19', gone, ['failed']],
+      ['2026-04-18', gone, ['failed']],
+      ['2026-03-18', mismatch, ['other-event']],
+      ['2026-03-19', mismatch, ['failed']],
+    ])('on %s, 30 days before the event or later, opens it anyway', async (today, over, want) => {
+      const { out, d } = await run({ ...over, today: () => today })
+      expect(out).toEqual(want)
+      expect(d.issues.ensure).toHaveBeenCalledTimes(want[0] === 'failed' ? 1 : 0)
+    })
+
+    it('says nothing about a list that is only ever merged by hand', async () => {
+      await save()
+      const manual = {
+        adapters: [adapter('de', async () => ({ missing: 'dated address', manual: true as const }))],
+        today: () => '2026-04-10',
+      }
+      const { out, d } = await run(manual)
+      expect(out).toEqual(['not-listed'])
+      expect(d.issues.ensure).not.toHaveBeenCalled()
+    })
   })
 
   it('opens one issue for a failing market and still checks the others', async () => {
