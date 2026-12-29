@@ -147,6 +147,23 @@ describe('parseGermanList on bad pages', () => {
     ])
   })
 
+  it.each([
+    // The 2026 list says 3 for this one-disc EP; its own text says what it is.
+    ['French Dogs EP', '„12” EP Black Vinyl – hand-numbered', '3', '12"'],
+    ['Lied', '7&#8243; Single in klarem Vinyl', '2', '12"'],
+    ['Lied EP', '', '2', '12"'],
+    // Something else backs the count up.
+    ['Lied EP', 'Pressed on 2 x 12&#8243;', '2', '2x12"'],
+    ['Lied EP', 'Erstmals als Doppel-Vinyl', '2', '2x12"'],
+    ['Lied EP (2 LP)', '', '2', '2x12"'],
+    // An album whose description only mentions a single or an EP.
+    ['Album', 'Includes the hit single ‘Lied’ and the ‘Live EP’', '2', '2x12"'],
+    ['Album', 'Released in 1998 as a 12&#8243; single to promote it', '2', '2x12"'],
+  ])('“%s”, “%s”, %s discs → %s', (TITEL, INFO, INHALT, want) => {
+    const { rows } = parseGermanList(page([row({ TITEL, INFO, INHALT, FORMAT: '12&#8243;' })]))
+    expect(rows[0]?.format).toBe(want)
+  })
+
   it('ignores a cover that isn’t an https URL', () => {
     const { rows } = parseGermanList(
       page([row({ COVER: '<img src="data:image/gif;base64,AA" />' })]),

@@ -121,7 +121,7 @@ Terms used below:
   - The marker is not part of the row key. A revision that adds or drops it changes the extra's `category` and stamps `contentUpdatedAt` (FR-015), and keeps the extra's id, cover and Discogs id.
   - **The 1.5 apps** shall show no category label for `not-exclusive`, or for any other category they don't know: no "Not exclusive" text, no new translation. The release's label, format, description and "Sold in" row stand on their own. It is left out when the category filter is set to Exclusive or Small Run. iOS 1.4 already behaves this way (`categoryValue` is nil); Android 1.4 prints an unknown category as it stands (`ReleaseMappings.category`), so Android 1.5 needs the change.
 - **FR-044.** The parser shall remove bracketed tags matching `[RSD <year> EX]` from `title`, and shall remove the phrase `ex-US ONLY` (any case) from `format`.
-- **FR-045.** The parser shall rewrite formats to the US list's conventions: straight inch marks (`12"`), and `2xLP` style disc counts.
+- **FR-045.** The parser shall rewrite formats to the US list's conventions: straight inch marks (`12"`), and `2xLP` style disc counts. The disc count comes from `INHALT` when `FORMAT` has none, except on a record whose own title or description calls it an EP or single and mentions no second disc.
 - **FR-046.** The Germany adapter shall set `minRows` to 50. Its `minMatchShare` is 0.3 (OQ-2).
 - **FR-047.** `markets.json` shall list market `de` with countries `DE`, `AT`, `CH`, in that order.
 

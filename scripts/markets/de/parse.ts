@@ -180,6 +180,24 @@ export function unquoteCell(s: string): string {
   return wrapped.replace(/„“/g, '„').replace(/““/g, '“').trim()
 }
 
+/** A record that calls itself an EP or single: at the end of its title, or first thing in its description. */
+const SHORT_TITLE = /\b(?:EP|single)\W*$/i
+const SHORT_DESCRIPTION = /^\W*(?:7|10|12)"\s*(?:vinyl\s+)?(?:EP|single)\b/i
+/** Any mention of more than one disc. */
+const SEVERAL_DISCS =
+  /\b(?:[2-9]|two|three|zwei|drei)[\s-]?(?:x|LPs?|EPs?|CDs?|discs?|vinyls?)\b|\b(?:double|doppel|zweite|box|set)/i
+
+/**
+ * The INHALT column's disc count, or null when it can't be right: an EP or
+ * single is one disc unless something else on the row says otherwise. The
+ * 2026 list gives "French Dogs EP", one 12", a 3.
+ */
+function discCount(cell: string, title: string, description: string): number | null {
+  if (!/^\d+$/.test(cell)) return null
+  const short = SHORT_TITLE.test(title) || SHORT_DESCRIPTION.test(straightInches(description))
+  return short && !SEVERAL_DISCS.test(`${title} ${description}`) ? null : Number(cell)
+}
+
 const cells = (row: string, tag: 'td' | 'th'): string[] =>
   [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1] ?? '')
 
@@ -247,7 +265,7 @@ export function parseGermanList(html: string): ParsedMarketList {
       label: fixApostrophes(label),
       format: germanFormat(
         formatRaw.replace(NOT_EXCLUSIVE_MARK, ' '),
-        /^\d+$/.test(discs) ? Number(discs) : null,
+        discCount(discs, titleRaw, description),
         notes,
       ),
       ...(description ? { description } : {}),

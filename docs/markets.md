@@ -46,7 +46,9 @@ brings the rows to the US list's style:
   another country's "Tusk" would have.
 - **Format:** straight inch marks and `2xLP`. The list often prints a bare
   "LP" for a double album and the 2 in its INHALT column, so that count is used
-  (it agrees with the US list on 97% of the rows they share).
+  (it agrees with the US list on 97% of the rows they share). A record that calls
+  itself an EP or single is one disc whatever the column says, unless its title
+  or description mentions more.
 - **Description:** as printed, in German or English.
 - **"Not RSD exclusive":** the marker comes out of the format and is kept as
   `notExclusive` on the saved row. See below.
