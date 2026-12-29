@@ -9,7 +9,13 @@ import {
   checkSeasonMarkets,
   type SeasonFiles,
 } from '../../scripts/markets/registry.js'
-import { type MarketsRegistry, MarketsRegistrySchema, type Release } from '../../scripts/types.js'
+import {
+  type MarketsRegistry,
+  MarketsRegistrySchema,
+  type Release,
+  ReleaseListSchema,
+  SeasonSchema,
+} from '../../scripts/types.js'
 import { REPO_ROOT } from '../helpers/releases.js'
 
 const REGISTRY: MarketsRegistry = {
@@ -143,4 +149,25 @@ describe('checkSeasonMarkets', () => {
     ['regions on an extra', { extras: [extra({ regions: ['us'] })] }, /x has regions/],
     ['an extra with a quantity', { extras: [extra({ quantity: 5 })] }, /null quantity and upc/],
   ])('fails on: %s', (_, over, want) => expect(check(over)).toMatch(want))
+})
+
+/** docs/samples holds what the apps test against, so it has to be valid v4 data. */
+describe('the published samples', () => {
+  const sample = async (dir: string, file: string) =>
+    JSON.parse(await readFile(join(REPO_ROOT, 'docs/samples', dir, file), 'utf8'))
+
+  it.each([
+    ['2026-april-with-de', false],
+    ['2026-november-with-de', true],
+  ])('%s', async (dir, hasUk) => {
+    const files = {
+      season: SeasonSchema.parse(await sample(dir, 'season.json')),
+      releases: ReleaseListSchema.parse(await sample(dir, 'releases.json')),
+      extras: ReleaseListSchema.parse(await sample(dir, 'extras.json')),
+      hasUk,
+      lists: ['de'],
+    }
+    expect(checkSeasonMarkets(files, REGISTRY)).toEqual([])
+    expect(files.extras.length).toBeGreaterThan(0)
+  })
 })

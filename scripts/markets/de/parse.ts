@@ -168,6 +168,18 @@ export function germanFormat(raw: string, discs: number | null, notes: string[] 
   return s.trim() || 'Vinyl'
 }
 
+/**
+ * Undo a spreadsheet's quoting: a cell with quotation marks in it was exported
+ * as `"… ""Homeboy"" …"`, which WordPress then turned into `„… „“Homeboy““ …“`.
+ */
+export function unquoteCell(s: string): string {
+  const wrapped = /^„([\s\S]*)“$/.exec(s)?.[1]
+  if (wrapped === undefined) return s
+  const doubled = /„“|““/.test(wrapped)
+  if (!doubled && /[„“]/.test(wrapped)) return s
+  return wrapped.replace(/„“/g, '„').replace(/““/g, '“').trim()
+}
+
 const cells = (row: string, tag: 'td' | 'th'): string[] =>
   [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1] ?? '')
 
@@ -223,7 +235,7 @@ export function parseGermanList(html: string): ParsedMarketList {
       continue
     }
 
-    const description = fixApostrophes(info)
+    const description = fixApostrophes(unquoteCell(info))
     const { title, notes } = splitTitle(straightInches(fixApostrophes(titleRaw)))
     const artist = uninvertArtist(
       splitTitle(fixApostrophes(artistRaw)).title.replace(/^V\/A\b/i, 'Various Artists'),

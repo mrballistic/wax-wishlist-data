@@ -9,6 +9,7 @@ import {
   GermanListParseError,
   parseGermanList,
   splitTitle,
+  unquoteCell,
 } from '../../scripts/markets/de/parse.js'
 import { MarketRowSchema } from '../../scripts/types.js'
 import { REPO_ROOT } from '../helpers/releases.js'
@@ -198,4 +199,13 @@ describe('germanFormat', () => {
   ])('%s (%s) %j → %s', (raw, discs, notes, want) =>
     expect(germanFormat(raw, discs, notes)).toBe(want),
   )
+})
+
+describe('unquoteCell', () => {
+  it.each([
+    ['„Die Single „“Homeboy““, 1992.“', 'Die Single „Homeboy“, 1992.'],
+    ['„Nur ein Satz.“', 'Nur ein Satz.'],
+    ['„Homeboy“ ist eine Single', '„Homeboy“ ist eine Single'],
+    ['„Pilot“ und „Homeboy“', '„Pilot“ und „Homeboy“'],
+  ])('%s → %s', (raw, want) => expect(unquoteCell(raw)).toBe(want))
 })

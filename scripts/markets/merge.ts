@@ -62,8 +62,16 @@ export interface MarketsMerge {
 }
 
 const NO_UK_OVERRIDES = { match: {}, ukOnly: [] }
-/** Artist similarity that makes an unmatched pair worth a look (a typo can cost half a two-word name). */
-const NEAR_ARTIST = 0.5
+/**
+ * An unmatched pair worth a human look: clearly the same artist, or the same
+ * title with half the artist's name right (a typo, a band credited instead of
+ * "Various Artists").
+ */
+function isNearMiss(row: MarketRow, r: Release): boolean {
+  const s = scorePair(row, r)
+  if (s.artist >= 0.75) return true
+  return s.title === 1 && (s.artist >= 0.5 || VARIOUS.test(row.artist))
+}
 const VARIOUS = /^various\b/i
 
 const describeRow = (r: MarketRow): string => `${r.artist}: ${r.title} (${r.format})`
@@ -216,7 +224,7 @@ export function mergeMarkets(
       uncertain: matched.uncertain.map(toMatch),
       nearMisses: extraKeys.flatMap((key) =>
         missed
-          .filter((r) => scorePair(rowOf(key), r).artist >= NEAR_ARTIST)
+          .filter((r) => isNearMiss(rowOf(key), r))
           .map((release) => ({ key, row: rowOf(key), release })),
       ),
       staleOverrides: [
@@ -268,7 +276,7 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
       result.nearMisses.map(
         (n) => `- \`${n.key}\`: ${name(n.row)}. Same as \`${n.release.id}\`: ${name(n.release)}?`,
       ),
-      `Extras by an artist who also has an unmatched release. If it's the same record, pin it under \`match\` in \`${file}\`.`,
+      `Extras that look like a release nothing on this list matched. If it's the same record, pin it under \`match\` in \`${file}\`.`,
     ),
     ...section(
       'Stale overrides',
