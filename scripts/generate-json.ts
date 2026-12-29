@@ -4,6 +4,8 @@ import { dirname } from 'node:path'
 import {
   type CurrentSeason,
   CurrentSeasonSchema,
+  type Extra,
+  ExtraListSchema,
   type Release,
   ReleaseListSchema,
   type Season,
@@ -29,12 +31,21 @@ export async function writeSeasons(path: string, seasons: Season[]): Promise<voi
   await writeFileEnsuring(path, stringifyStable(parsed))
 }
 
-export async function writeReleases(path: string, releases: Release[]): Promise<void> {
-  const sorted = [...releases].sort((a, b) => {
+function sortReleases<T extends Release>(releases: T[]): T[] {
+  return [...releases].sort((a, b) => {
     const byArtist = a.artist.localeCompare(b.artist, 'en', { sensitivity: 'base' })
     if (byArtist !== 0) return byArtist
     return a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })
   })
-  const parsed = ReleaseListSchema.parse(sorted)
+}
+
+export async function writeReleases(path: string, releases: Release[]): Promise<void> {
+  const parsed = ReleaseListSchema.parse(sortReleases(releases))
+  await writeFileEnsuring(path, stringifyStable(parsed))
+}
+
+/** extras.json: same order and layout as releases.json, its own rules. */
+export async function writeExtras(path: string, extras: Extra[]): Promise<void> {
+  const parsed = ExtraListSchema.parse(sortReleases(extras))
   await writeFileEnsuring(path, stringifyStable(parsed))
 }

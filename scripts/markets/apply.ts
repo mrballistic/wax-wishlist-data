@@ -1,10 +1,11 @@
 import { unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { writeCurrent, writeReleases, writeSeasons } from '../generate-json.js'
+import { writeCurrent, writeExtras, writeReleases, writeSeasons } from '../generate-json.js'
 import { RAW_BASE } from '../register-season.js'
 import {
   CurrentSeasonSchema,
+  type Extra,
   type MarketList,
   type Release,
   ReleaseListSchema,
@@ -30,7 +31,7 @@ export interface BuiltMarkets {
   /** releases.json, stamped with `markets` (or cleared of it). */
   releases: Release[]
   /** extras.json, or null when no extra market is merged and there should be no file. */
-  extras: Release[] | null
+  extras: Extra[] | null
   lists: MarketList[]
   results: MarketMergeResult[]
   /** The season object's market fields, or null for a season without any. */
@@ -117,7 +118,7 @@ export async function writeMarkets(
   const extras = extrasPath(repoRoot, seasonId)
   const extrasBefore = await readText(extras)
   if (built.extras) {
-    await writeReleases(extras, built.extras)
+    await writeExtras(extras, built.extras)
     changed ||= (await readText(extras)) !== extrasBefore
   } else if (extrasBefore !== null) {
     await unlink(extras)

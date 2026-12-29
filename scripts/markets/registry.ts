@@ -1,4 +1,4 @@
-import type { MarketsRegistry, Release, Season } from '../types.js'
+import { type MarketsRegistry, NOT_EXCLUSIVE, type Release, type Season } from '../types.js'
 
 import { CORE_MARKETS, coreMarkets, orderMarkets } from './stamp.js'
 
@@ -43,7 +43,9 @@ export interface SeasonFiles {
  */
 export function checkSeasonMarkets(files: SeasonFiles, registry: MarketsRegistry): string[] {
   const { season, releases, extras, hasUk, lists } = files
-  const problems: string[] = []
+  const problems = releases
+    .filter((r) => r.category === NOT_EXCLUSIVE)
+    .map((r) => `releases.json: ${r.id} is ${NOT_EXCLUSIVE}, which only extras can be`)
 
   if (lists.length === 0) {
     if (season?.markets) problems.push('the season has markets but no list is saved in markets/')
@@ -91,8 +93,14 @@ export function checkSeasonMarkets(files: SeasonFiles, registry: MarketsRegistry
       problems.push(`extras.json: ${r.id} is sold in a core market, so it belongs in releases.json`)
     }
     if (r.regions !== undefined) problems.push(`extras.json: ${r.id} has regions`)
-    if (r.category !== 'exclusive' || r.quantity !== null || r.upc !== null) {
-      problems.push(`extras.json: ${r.id} must have category exclusive, and null quantity and upc`)
+    if (
+      !['exclusive', NOT_EXCLUSIVE].includes(r.category) ||
+      r.quantity !== null ||
+      r.upc !== null
+    ) {
+      problems.push(
+        `extras.json: ${r.id} must have category exclusive or ${NOT_EXCLUSIVE}, and null quantity and upc`,
+      )
     }
   }
   return problems

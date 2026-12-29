@@ -1,5 +1,12 @@
 import { slugify } from '../extract/finalize.js'
-import type { MarketList, MarketOverrides, MarketRow, Release } from '../types.js'
+import {
+  type Extra,
+  type MarketList,
+  type MarketOverrides,
+  type MarketRow,
+  NOT_EXCLUSIVE,
+  type Release,
+} from '../types.js'
 import { displayArtist, matchUk, scorePair, ukRowKey } from '../uk/merge.js'
 
 import type { SkippedRow } from './adapter.js'
@@ -53,7 +60,7 @@ export interface MarketMergeResult {
 }
 
 export interface MarketsMerge {
-  extras: Release[]
+  extras: Extra[]
   /** Release id in releases.json → extra markets that sell it. */
   soldIn: Map<string, string[]>
   /** The lists with their row-to-id maps brought up to date. */
@@ -100,13 +107,13 @@ function freeId(base: string, market: string, taken: (id: string) => boolean): s
 export function mergeMarkets(
   core: Release[],
   inputs: MarketInput[],
-  previousExtras: Release[] = [],
+  previousExtras: Extra[] = [],
 ): MarketsMerge {
   const sorted = [...inputs].sort((a, b) => (a.list.market < b.list.market ? -1 : 1))
   const coreIds = new Set(core.map((r) => r.id))
   const previous = new Map(previousExtras.map((r) => [r.id, r]))
   const reserved = new Set(sorted.flatMap((i) => Object.values(i.list.ids)))
-  const extras = new Map<string, Release>()
+  const extras = new Map<string, Extra>()
   const soldIn = new Map<string, string[]>()
   const lists: MarketList[] = []
   const results: MarketMergeResult[] = []
@@ -144,7 +151,9 @@ export function mergeMarkets(
       claimed.add(id)
       const existing = extras.get(id)
       if (existing) {
-        existing.markets = orderMarkets([...(existing.markets ?? []), market])
+        existing.markets = orderMarkets([...existing.markets, market])
+        // One market's exclusive is an exclusive, whatever another calls it.
+        if (!rowOf(key).notExclusive) existing.category = 'exclusive'
         return
       }
       const row = rowOf(key)
@@ -155,7 +164,7 @@ export function mergeMarkets(
         title: row.title,
         label: row.label || 'Unknown',
         format: row.format,
-        category: 'exclusive',
+        category: row.notExclusive ? NOT_EXCLUSIVE : 'exclusive',
         description: row.description || before?.description || '',
         discogsMasterId: before?.discogsMasterId ?? null,
         artFilename: `${id}.jpg`,
@@ -260,12 +269,18 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
     `${r.artist} — ${r.title} (${r.format})`
   const fresh = result.extras.filter((e) => e.isNew).length
   const file = `markets/${result.market}-overrides.json`
+  const marked = (rows: { row: MarketRow }[]): number =>
+    rows.filter(({ row }) => row.notExclusive).length
+  const [both, only] = [marked(result.matches), marked(result.extras)]
   return [
     `## ${result.market} list for ${seasonId}`,
     '',
     `${result.rows} rows: ${result.matches.length} on the US or UK list (${percent(matchShare(result))}), ` +
       `${result.extras.length} extras (${fresh} new), ${result.skipped.length} skipped.`,
     '',
+    ...(both + only > 0
+      ? [`Marked not exclusive: ${both + only} (${both} matched, ${only} extras).`, '']
+      : []),
     ...section(
       'Check these matches',
       result.uncertain.map((m) => `- \`${m.key}\` → \`${m.releaseId}\` (${m.score})`),
@@ -289,7 +304,8 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
     ...section(
       'Extras',
       result.extras.map(
-        (e) => `- ${name(e.row)} \`${e.key}\`${e.isNew ? '' : ' (already listed)'}`,
+        (e) =>
+          `- ${name(e.row)} \`${e.key}\`${e.row.notExclusive ? ' (not exclusive)' : ''}${e.isNew ? '' : ' (already listed)'}`,
       ),
     ),
   ].join('\n')

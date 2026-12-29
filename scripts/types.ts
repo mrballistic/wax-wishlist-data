@@ -80,6 +80,13 @@ export const RegionSchema = z.enum(['us', 'uk'])
 export type Region = z.infer<typeof RegionSchema>
 
 /**
+ * Category of an extra its country's organizer lists but says isn't an
+ * exclusive. Only extras.json may hold it: shipped apps never read that file,
+ * and Android 1.4 would print an unknown category as it stands.
+ */
+export const NOT_EXCLUSIVE = 'not-exclusive'
+
+/**
  * Matches Swift `ReleaseDTO`. `discogsMasterId` and `artFilename` are optional
  * (nullable) — the iOS side uses `Int?` and `String?`.
  */
@@ -90,7 +97,10 @@ export const ReleaseSchema = z
     title: z.string().min(1),
     label: z.string().min(1),
     format: z.string().min(1),
-    category: z.string().min(1),
+    category: z
+      .string()
+      .min(1)
+      .refine((c) => c !== NOT_EXCLUSIVE, `${NOT_EXCLUSIVE} is for extras.json only`),
     description: z.string(),
     discogsMasterId: z.number().int().positive().nullable(),
     artFilename: z.string().min(1).nullable(),
@@ -122,6 +132,18 @@ export const ReleaseSchema = z
   })
   .strict()
 export type Release = z.infer<typeof ReleaseSchema>
+
+/** One release in extras.json: sold in no core market, so it has no `regions`. */
+export const ExtraSchema = ReleaseSchema.omit({ regions: true })
+  .extend({
+    category: z.enum(['exclusive', NOT_EXCLUSIVE]),
+    quantity: z.null(),
+    upc: z.null(),
+    markets: z.array(MarketCodeSchema).min(1),
+  })
+  .strict()
+export type Extra = z.infer<typeof ExtraSchema>
+export const ExtraListSchema = z.array(ExtraSchema)
 
 /** True for releases on the US list: no `regions` (pre-UK data) or it includes `us`. */
 export function isUsRelease(r: Pick<Release, 'regions'>): boolean {
@@ -204,6 +226,8 @@ export const MarketRowSchema = z
     /** Kept here only; not published. */
     genre: z.string().optional(),
     coverUrl: z.string().url().optional(),
+    /** The organizer lists it but says it isn't an exclusive. Absent otherwise. */
+    notExclusive: z.literal(true).optional(),
   })
   .strict()
 export type MarketRow = z.infer<typeof MarketRowSchema>

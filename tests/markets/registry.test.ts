@@ -10,6 +10,7 @@ import {
   type SeasonFiles,
 } from '../../scripts/markets/registry.js'
 import {
+  ExtraListSchema,
   type MarketsRegistry,
   MarketsRegistrySchema,
   type Release,
@@ -106,6 +107,18 @@ describe('checkSeasonMarkets', () => {
     expect(check({ hasUk: false, season, releases: [release({ markets: ['us', 'de'] })] })).toBe('')
   })
 
+  it('accepts not-exclusive on an extra, and nowhere in releases.json, v3 or v4', () => {
+    expect(check({ extras: [extra({ category: 'not-exclusive' })] })).toBe('')
+    const stray = { category: 'not-exclusive' }
+    const want = /releases.json: a is not-exclusive, which only extras can be/
+    expect(check({ releases: [release({ ...stray, regions: ['us'], markets: ['us'] })] })).toMatch(
+      want,
+    )
+    expect(
+      check({ lists: [], extras: null, season: undefined, releases: [release(stray)] }),
+    ).toMatch(want)
+  })
+
   it('passes a v3 season, but not one with leftovers', () => {
     const v3 = { lists: [], extras: null, season: undefined, releases: [release()] }
     expect(check(v3)).toBe('')
@@ -147,6 +160,11 @@ describe('checkSeasonMarkets', () => {
       /belongs in releases.json/,
     ],
     ['regions on an extra', { extras: [extra({ regions: ['us'] })] }, /x has regions/],
+    [
+      'an extra with a core category',
+      { extras: [extra({ category: 'small-run' })] },
+      /category exclusive or not-exclusive/,
+    ],
     ['an extra with a quantity', { extras: [extra({ quantity: 5 })] }, /null quantity and upc/],
   ])('fails on: %s', (_, over, want) => expect(check(over)).toMatch(want))
 })
@@ -163,7 +181,7 @@ describe('the published samples', () => {
     const files = {
       season: SeasonSchema.parse(await sample(dir, 'season.json')),
       releases: ReleaseListSchema.parse(await sample(dir, 'releases.json')),
-      extras: ReleaseListSchema.parse(await sample(dir, 'extras.json')),
+      extras: ExtraListSchema.parse(await sample(dir, 'extras.json')),
       hasUk,
       lists: ['de'],
     }

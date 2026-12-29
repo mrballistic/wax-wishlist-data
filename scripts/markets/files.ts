@@ -2,12 +2,12 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
 import {
+  type Extra,
+  ExtraListSchema,
   type MarketList,
   MarketListSchema,
   type MarketOverrides,
   MarketOverridesSchema,
-  type Release,
-  ReleaseListSchema,
 } from '../types.js'
 
 export const EXTRAS_FILE = 'extras.json'
@@ -36,9 +36,9 @@ export async function readText(path: string): Promise<string | null> {
 }
 
 /** The season's extras; null when it has no extras.json. */
-export async function loadExtras(repoRoot: string, seasonId: string): Promise<Release[] | null> {
+export async function loadExtras(repoRoot: string, seasonId: string): Promise<Extra[] | null> {
   const raw = await readText(extrasPath(repoRoot, seasonId))
-  return raw === null ? null : ReleaseListSchema.parse(JSON.parse(raw))
+  return raw === null ? null : ExtraListSchema.parse(JSON.parse(raw))
 }
 
 /** Codes of the markets with a saved list, alphabetically. */

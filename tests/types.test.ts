@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CurrentSeasonSchema,
+  ExtraListSchema,
+  ExtraSchema,
   MarketListSchema,
   MarketsRegistrySchema,
   RawReleaseSchema,
@@ -208,6 +210,39 @@ describe('markets (contract v4)', () => {
     expect(ReleaseSchema.parse(r)).toEqual(r)
     expect(ReleaseSchema.safeParse({ ...VALID_RELEASE, markets: [] }).success).toBe(false)
     expect(ReleaseSchema.safeParse({ ...VALID_RELEASE, markets: ['DE'] }).success).toBe(false)
+  })
+
+  it('allows not-exclusive in extras.json and never in releases.json', () => {
+    const extra = {
+      ...VALID_RELEASE,
+      category: 'not-exclusive',
+      quantity: null,
+      upc: null,
+      markets: ['de'],
+    }
+    expect(ExtraSchema.parse(extra)).toEqual(extra)
+    expect(ExtraListSchema.safeParse([{ ...extra, category: 'exclusive' }]).success).toBe(true)
+    expect(ReleaseSchema.safeParse(extra).success).toBe(false)
+    expect(ReleaseListSchema.safeParse([extra]).success).toBe(false)
+  })
+
+  it('holds extras to their own rules', () => {
+    const extra = {
+      ...VALID_RELEASE,
+      category: 'exclusive',
+      quantity: null,
+      upc: null,
+      markets: ['de'],
+    }
+    for (const bad of [
+      { category: 'small-run' },
+      { quantity: 5 },
+      { upc: '075678604034' },
+      { regions: ['us'] },
+      { markets: undefined },
+    ]) {
+      expect(ExtraSchema.safeParse({ ...extra, ...bad }).success).toBe(false)
+    }
   })
 
   it('never accepts an extra market in regions', () => {

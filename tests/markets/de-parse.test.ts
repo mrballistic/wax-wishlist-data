@@ -51,16 +51,16 @@ describe('parseGermanList on the frozen pages', () => {
     list.rows.filter((r) => r.artist === artist && (title === undefined || r.title === title))
 
   it('reads every row of both lists', () => {
-    expect(april.rows).toHaveLength(503)
+    expect(april.rows).toHaveLength(504)
     expect(friday.rows).toHaveLength(139)
     for (const r of [...april.rows, ...friday.rows]) MarketRowSchema.parse(r)
   })
 
-  it('drops the row marked “Not RSD exclusive” and says so', () => {
-    expect(april.skipped).toEqual([
-      { row: expect.stringContaining('PINK FLOYD'), reason: 'marked “Not RSD exclusive”' },
+  it('flags the row marked “Not RSD exclusive” and takes the marker out of its format', () => {
+    expect([...april.rows, ...friday.rows].filter((r) => r.notExclusive)).toEqual([
+      expect.objectContaining({ artist: 'Pink Floyd', format: '2xCD', notExclusive: true }),
     ])
-    expect(friday.skipped).toEqual([])
+    expect([...april.skipped, ...friday.skipped]).toEqual([])
   })
 
   it('maps the columns', () => {
@@ -132,6 +132,19 @@ describe('parseGermanList on bad pages', () => {
     const { rows, skipped } = parseGermanList(page([row(), row({ TITEL: '' })], head))
     expect(rows).toHaveLength(1)
     expect(skipped).toEqual([{ row: 'FALCO: ? (7″)', reason: 'no artist, title or format' }])
+  })
+
+  it.each([
+    'LP. Not RSD exclusive',
+    'LP (not rsd exclusive)',
+    'Not RSD exclusive – LP',
+    'LP – NOT RSD EXCLUSIVE.',
+  ])('reads the marker in “%s”, and gives the same format as without it', (FORMAT) => {
+    const { rows } = parseGermanList(page([row({ FORMAT }), row({ FORMAT: 'LP' })]))
+    expect(rows.map((r) => [r.format, r.notExclusive])).toEqual([
+      ['LP', true],
+      ['LP', undefined],
+    ])
   })
 
   it('ignores a cover that isn’t an https URL', () => {

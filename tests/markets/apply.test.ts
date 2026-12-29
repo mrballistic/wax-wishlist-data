@@ -9,6 +9,7 @@ import { parseGermanList } from '../../scripts/markets/de/parse.js'
 import { checkSeasonMarkets } from '../../scripts/markets/registry.js'
 import {
   CurrentSeasonSchema,
+  ExtraListSchema,
   type MarketList,
   MarketsRegistrySchema,
   type Release,
@@ -127,13 +128,13 @@ describe('a merged season', () => {
   const load = async (repo: string, seasonId: string) => {
     const dir = join(repo, 'releases', seasonId)
     const releases = ReleaseListSchema.parse(await parse(join(dir, 'releases.json')))
-    const extras = ReleaseListSchema.parse(await parse(join(dir, 'extras.json')))
+    const extras = ExtraListSchema.parse(await parse(join(dir, 'extras.json')))
     const seasons = SeasonsListSchema.parse(await parse(join(repo, 'seasons.json')))
     return { releases, extras, season: seasons.find((s) => s.id === seasonId) }
   }
 
   it.each([
-    [APRIL, 239, 264],
+    [APRIL, 240, 264],
     [FRIDAY, 111, 28],
   ])('%s with the German list is consistent', async (seasonId, matched, extra) => {
     const repo = await registered(seasonId)
@@ -152,7 +153,16 @@ describe('a merged season', () => {
       checkSeasonMarkets({ season, releases, extras, hasUk: false, lists: ['de'] }, registry),
     ).toEqual([])
     // No region code other than us/uk, in any file (FR-008).
-    for (const r of [...releases, ...extras]) expect(r.regions ?? []).not.toContain('de')
+    for (const r of releases) expect(r.regions ?? []).not.toContain('de')
+    // The one row marked not exclusive is the US list's 2xCD, still exclusive there.
+    if (seasonId === APRIL) {
+      expect(
+        releases.find((r) => r.artist === 'Pink Floyd' && r.format === '2 x CD'),
+      ).toMatchObject({
+        category: 'exclusive',
+        markets: ['us', 'de'],
+      })
+    }
   })
 
   it('writes nothing new the second time, and stamps current.json only on a change', async () => {
@@ -168,6 +178,24 @@ describe('a merged season', () => {
     })
     await reapplyMarkets(repo, FRIDAY, () => '2030-01-01T00:00:00.000Z')
     expect(await snapshot(repo)).toEqual(first)
+  })
+
+  it('tells the apps when a revision adds the “not exclusive” marker, and changes nothing else', async () => {
+    const repo = await registered(FRIDAY)
+    const currentPath = join(repo, 'current.json')
+    const current = JSON.parse(await readFile(currentPath, 'utf8'))
+    await writeFile(currentPath, JSON.stringify({ ...current, id: FRIDAY }))
+    await merge(repo, FRIDAY, friday)
+    const before = await load(repo, FRIDAY)
+
+    const later = '2027-02-11T15:31:02.000Z'
+    const rows = friday.rows.map((r) => ({ ...r, notExclusive: true as const }))
+    const built = await buildMarkets(repo, FRIDAY, { ...friday, rows })
+    await writeMarkets(repo, FRIDAY, built, () => later)
+    const after = await load(repo, FRIDAY)
+    expect(after.releases).toEqual(before.releases)
+    expect(after.extras).toEqual(before.extras.map((e) => ({ ...e, category: 'not-exclusive' })))
+    expect(JSON.parse(await readFile(currentPath, 'utf8')).contentUpdatedAt).toBe(later)
   })
 
   it('doesn’t touch current.json for another season', async () => {

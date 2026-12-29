@@ -11,7 +11,7 @@ import {
   type MarketOverrides,
   type MarketRow,
   type Release,
-  ReleaseSchema,
+  ExtraSchema,
 } from '../../scripts/types.js'
 
 const core = (id: string, artist: string, title: string, over: Partial<Release> = {}): Release => ({
@@ -83,7 +83,7 @@ describe('mergeMarkets', () => {
         markets: ['de'],
       },
     ])
-    for (const e of m.extras) ReleaseSchema.parse(e)
+    for (const e of m.extras) ExtraSchema.parse(e)
     expect(m.lists[0]?.ids).toEqual({ 'sterne-the-posen-2xlp': 'the-sterne-posen' })
   })
 
@@ -149,6 +149,62 @@ describe('mergeMarkets', () => {
       ],
     )
     expect(m.extras.map((e) => e.id)).toEqual(['kraan-tapes-de'])
+  })
+
+  describe('a row the organizer marks as not exclusive', () => {
+    const plain = row('Kraan', 'Tapes')
+    const marked = { ...plain, notExclusive: true as const }
+
+    it('matches like any other, leaving the release as it is', () => {
+      const gold = { ...row('ABBA', 'Gold'), notExclusive: true as const }
+      const m = mergeMarkets(CORE, [input('de', [gold])])
+      expect(m.soldIn.get('abba-gold')).toEqual(['de'])
+      expect(m.extras).toEqual([])
+    })
+
+    it('becomes an extra that isn’t labeled exclusive', () => {
+      const m = mergeMarkets(CORE, [input('de', [marked])])
+      expect(m.extras).toMatchObject([{ id: 'kraan-tapes', category: 'not-exclusive' }])
+    })
+
+    it('keeps its id and Discogs id when a revision adds or drops the marker', () => {
+      let list = input('de', [plain]).list
+      let extras = mergeMarkets(CORE, [input('de', [plain])]).extras.map((e) => ({
+        ...e,
+        discogsMasterId: 7,
+      }))
+      for (const [next, category] of [
+        [marked, 'not-exclusive'],
+        [plain, 'exclusive'],
+      ] as const) {
+        const m = mergeMarkets(CORE, [input('de', [next], {}, list.ids)], extras)
+        expect(m.extras).toMatchObject([{ id: 'kraan-tapes', category, discogsMasterId: 7 }])
+        expect(m.results[0]?.extras[0]?.isNew).toBe(false)
+        extras = m.extras.map((e) => ({ ...e, discogsMasterId: 7 }))
+        list = m.lists[0] ?? list
+      }
+    })
+
+    it('is exclusive if any market says so, whichever comes first', () => {
+      for (const [ca, de] of [
+        [plain, marked],
+        [marked, plain],
+      ] as const) {
+        const m = mergeMarkets(CORE, [input('ca', [ca]), input('de', [de])])
+        expect(m.extras).toMatchObject([{ markets: ['ca', 'de'], category: 'exclusive' }])
+      }
+    })
+
+    it('is counted in the report', () => {
+      const gold = { ...row('ABBA', 'Gold'), notExclusive: true as const }
+      const [result] = mergeMarkets(CORE, [input('de', [gold, marked, row('X1', 'Y1')])]).results
+      if (!result) throw new Error('no result')
+      const text = formatMarketReport(result, '2027-april')
+      expect(text).toContain('Marked not exclusive: 2 (1 matched, 1 extras).')
+      expect(text).toContain('Kraan — Tapes (LP) `kraan-tapes-lp` (not exclusive)')
+      const [none] = mergeMarkets(CORE, [input('de', [plain])]).results
+      expect(none && formatMarketReport(none, 'x')).not.toContain('not exclusive')
+    })
   })
 
   describe('with a second extra market', () => {

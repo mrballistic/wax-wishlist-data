@@ -189,6 +189,9 @@ function coverUrl(cell: string): string | undefined {
   return url.startsWith('https://') && URL.canParse(url) ? url : undefined
 }
 
+/** The organizer's note on a record it lists but that isn't an exclusive. */
+const NOT_EXCLUSIVE_MARK = /\(?\bnot RSD exclusive\b\)?\.?/i
+
 /** The page has a table at all: false on a page put up before its list. */
 export const hasTable = (html: string): boolean => /<table\b/.test(html)
 
@@ -226,10 +229,6 @@ export function parseGermanList(html: string): ParsedMarketList {
       text
     const genre = text[7] ?? ''
     const name = `${artistRaw || '?'}: ${titleRaw || '?'} (${formatRaw || '?'})`
-    if (/not RSD exclusive/i.test(formatRaw)) {
-      skipped.push({ row: name, reason: 'marked “Not RSD exclusive”' })
-      continue
-    }
     if (!artistRaw || !titleRaw || !formatRaw) {
       skipped.push({ row: name, reason: 'no artist, title or format' })
       continue
@@ -246,10 +245,15 @@ export function parseGermanList(html: string): ParsedMarketList {
       // Only when the whole title is in capitals: "Live Wire EP" is as meant.
       title: /\p{Ll}/u.test(title) ? title : recase(title, description),
       label: fixApostrophes(label),
-      format: germanFormat(formatRaw, /^\d+$/.test(discs) ? Number(discs) : null, notes),
+      format: germanFormat(
+        formatRaw.replace(NOT_EXCLUSIVE_MARK, ' '),
+        /^\d+$/.test(discs) ? Number(discs) : null,
+        notes,
+      ),
       ...(description ? { description } : {}),
       ...(genre ? { genre } : {}),
       ...(cover ? { coverUrl: cover } : {}),
+      ...(NOT_EXCLUSIVE_MARK.test(formatRaw) ? { notExclusive: true as const } : {}),
     })
   }
   if (rows.length === 0) throw new GermanListParseError('the table has no rows')
