@@ -20,7 +20,7 @@ market**, and what only extra markets sell goes in a second file,
 | Release | `markets` | Markets that sell it. On every release of a season with an extra market, on none otherwise. |
 
 In `extras.json`, `markets` never holds a core code, there is no `regions`,
-`category` is `exclusive`, and `quantity` and `upc` are `null`. Extras have no
+`category` is `exclusive` or `not-exclusive`, and `quantity` and `upc` are `null`. Extras have no
 `rsdUrl` or `tracklist`. Ids are unique across both files, and covers are in the
 same `art/` directory.
 
@@ -48,13 +48,36 @@ brings the rows to the US list's style:
   "LP" for a double album and the 2 in its INHALT column, so that count is used
   (it agrees with the US list on 97% of the rows they share).
 - **Description:** as printed, in German or English.
-- Rows marked "Not RSD exclusive" are dropped and reported.
+- **"Not RSD exclusive":** the marker comes out of the format and is kept as
+  `notExclusive` on the saved row. See below.
 
 The April list has a predictable address, so the watcher finds it. The Black
 Friday list is a news post at a dated address: merge it with its URL.
 
 The site sends no ETag. The watcher compares the parsed rows with the saved
 ones instead, in one page request a day.
+
+## Records that aren't exclusives (`not-exclusive`)
+
+An organizer sometimes lists a record and marks it as not exclusive.
+
+- If it matches a US or UK release it is matched like any other row, and that
+  release keeps its own `category`.
+- Otherwise it becomes an extra with `category` `not-exclusive`. If another
+  market lists the same extra without the mark, it is `exclusive`.
+- `not-exclusive` may appear only in `extras.json`. The schema refuses it in
+  `releases.json`, on writing and in `pnpm validate`.
+- Apps show **no category label** for it, and none for any category they don't
+  know. iOS already does that; Android 1.4 prints an unknown category as it
+  stands, so 1.5 has to change. It isn't in the "Exclusive" filter.
+- The marker isn't part of a row's key. If a revision adds or drops it, the
+  extra keeps its id, cover, Discogs id and place on wishlists; only `category`
+  changes, and `contentUpdatedAt` moves so the apps pick it up. If the row is
+  matched to a US or UK release, nothing the apps read changes.
+
+The report counts these rows. In 2026 there was one in 643, and it matched the
+US list, so the samples hold no `not-exclusive` extra: test that case with a
+made-up row.
 
 ## Pipeline
 
@@ -101,11 +124,9 @@ ones instead, in one page request a day.
   `watch-uk`): merges each market's list for the upcoming season when it's new
   or revised.
 
-`watch-markets` starts running as soon as it is on `main`, and it will merge
-Germany's April 2027 list the day after both lists are out. That is safe for
-shipped apps. To decide the moment yourself, run
-`gh workflow disable watch-markets.yml` after merging, as was done for
-`watch-uk`.
+`watch-markets` starts running as soon as it is on `main`, and will merge
+Germany's April 2027 list by itself. What happens, step by step, and how to
+stop it: [PRD section 9](FEATURE_PRD_markets.md#9-rollout).
 
 ## Adding a market
 
@@ -124,7 +145,7 @@ matcher alone (no overrides). They aren't served to the apps, `extrasUrl` in
 them points at a file that isn't there, and extras have no Discogs ids or
 covers.
 
-- `samples/2026-april-with-de/`: US and German lists. 353 releases (239 also in
+- `samples/2026-april-with-de/`: US and German lists. 353 releases (240 also in
   Germany) and 264 extras.
 - `samples/2026-november-with-de/`: US, UK and German lists, so it has every
   combination: 225 releases, 16 of them UK exclusives Germany also has, and 11

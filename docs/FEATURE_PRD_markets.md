@@ -79,7 +79,7 @@ Terms used below:
 - **FR-007.** A release object shall gain one optional field, `markets` (array of market codes, at least one). In a v4 season every release in `releases.json` and in `extras.json` shall carry it.
 - **FR-008.** The pipeline shall never write a code other than `us` or `uk` into `regions`, in any file.
 - **FR-009.** For every release in a v4 season's `releases.json`, the core codes in `markets` shall equal `regions` when `regions` is present, and shall equal `["us"]` when `regions` is absent.
-- **FR-010.** `releases/<season>/extras.json` shall be an array of release objects. Each shall have a `markets` array holding no core code, shall have no `regions` key, and shall have `category` `exclusive`, `quantity` `null`, and `upc` `null`.
+- **FR-010.** `releases/<season>/extras.json` shall be an array of release objects. Each shall have a `markets` array holding no core code, shall have no `regions` key, and shall have `category` `exclusive` or `not-exclusive` (FR-043), `quantity` `null`, and `upc` `null`.
 - **FR-011.** Release ids shall be unique across `releases.json` and `extras.json` within a season.
 - **FR-012.** An extra's id shall be `slugify(artist + " " + title)`. When that id exists in either file, the pipeline shall append `-<market code>` of the first market that lists it, then `-2`, `-3`, and so on until the id is unique.
 - **FR-013.** The pipeline shall keep an extra's id stable across re-merges by recording each market row key and the id it produced in `releases/<season>/markets/<code>.json`, and reusing that id while the row still produces an extra.
@@ -98,7 +98,7 @@ Terms used below:
 - **FR-025.** `scripts/ingest-market.ts` shall run as `pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [list-url] [--dry-run]`. With a URL it fetches, parses, saves, and merges the list. Without a URL it re-merges the saved `markets/<code>.json`.
 - **FR-026.** With `--dry-run`, `ingest-market.ts` shall write no file and shall print the match report.
 - **FR-027.** `ingest-market.ts` shall refuse to merge, and exit non-zero, when the season has no `releases.json`, when the parsed list has fewer rows than the adapter's `minRows`, or when the share of rows matching `releases.json` is below the adapter's `minMatchShare`. The last case throws `MarketListMismatchError`, as `UkListMismatchError` does today.
-- **FR-028.** The match report shall list: row count, matched count, new extras, rows skipped and why, and the matches to check, chosen by the same rule `formatUkReport` uses for the UK report. The workflow shall append it to the GitHub step summary.
+- **FR-028.** The match report shall list: row count, matched count, new extras, rows skipped and why, rows marked not exclusive (matched and extra), and the matches to check, chosen by the same rule `formatUkReport` uses for the UK report. The workflow shall append it to the GitHub step summary.
 - **FR-029.** `releases/<season>/markets/<code>-overrides.json` shall support three keys: `match` (row key to release id), `marketOnly` (row keys forced to be extras), and `skip` (row keys dropped).
 - **FR-030.** After merging, the pipeline shall run Discogs enrichment and the art cascade on new extras, exactly as `ingest-uk.ts` does for UK exclusives. The cascade tries the adapter's cover URL first and never replaces existing art.
 - **FR-031.** Every step that rewrites `releases.json` (`ingest.ts`, the `watch-rsd` publish, `ingest-uk.ts`, and the daily refresh) shall re-apply every saved `markets/<code>.json` afterward, in alphabetical order of market code, so a US or UK revision never drops markets data.
@@ -114,7 +114,12 @@ Terms used below:
 - **FR-040.** `scripts/markets/de/parse.ts` shall parse the release table on recordstoredaygermany.de, whose columns are, in order: `COVER`, `INTERPRET:IN`, `TITEL`, `INFO`, `FORMAT`, `INHALT`, `LABEL`, `GENRE`, `RELEASE`, `VERTRIEB`.
 - **FR-041.** The parser shall map `INTERPRET:IN` to `artist`, `TITEL` to `title`, `INFO` to `description`, `FORMAT` to `format`, `LABEL` to `label`, `GENRE` to `genre`, and the `COVER` image `src` to `coverUrl`. An empty `COVER` cell yields no `coverUrl`.
 - **FR-042.** The parser shall use no HTML library. It follows the convention in `scripts/watch/bucket.ts`: a small parser for a fixed schema, tested against a frozen fixture of the 2026 page.
-- **FR-043.** The parser shall drop a row whose `FORMAT` contains `Not RSD exclusive` (any case) and report it as skipped.
+- **FR-043.** The parser shall keep a row whose `FORMAT` contains `Not RSD exclusive` (any case), set `notExclusive` on it, and remove the marker from the published format. (Changed 2026-12-29; it used to drop the row.)
+  - A marked row that matches a release in `releases.json` is matched like any other. That release's `category` doesn't change.
+  - An unmatched marked row becomes an extra with `category` `not-exclusive`. When several extra markets sell an extra, it is `not-exclusive` only if all of them mark it.
+  - `not-exclusive` shall never appear in `releases.json`. `ReleaseSchema` refuses it, so neither a write nor `validate.ts` lets it through. `ExtraSchema` allows only `exclusive` and `not-exclusive`.
+  - The marker is not part of the row key. A revision that adds or drops it changes the extra's `category` and stamps `contentUpdatedAt` (FR-015), and keeps the extra's id, cover and Discogs id.
+  - **The 1.5 apps** shall show no category label for `not-exclusive`, or for any other category they don't know: no "Not exclusive" text, no new translation. The release's label, format, description and "Sold in" row stand on their own. It is left out when the category filter is set to Exclusive or Small Run. iOS 1.4 already behaves this way (`categoryValue` is nil); Android 1.4 prints an unknown category as it stands (`ReleaseMappings.category`), so Android 1.5 needs the change.
 - **FR-044.** The parser shall remove bracketed tags matching `[RSD <year> EX]` from `title`, and shall remove the phrase `ex-US ONLY` (any case) from `format`.
 - **FR-045.** The parser shall rewrite formats to the US list's conventions: straight inch marks (`12"`), and `2xLP` style disc counts.
 - **FR-046.** The Germany adapter shall set `minRows` to 50. Its `minMatchShare` is 0.3 (OQ-2).
@@ -282,6 +287,8 @@ export const MarketRowSchema = z
     description: z.string().optional(),
     genre: z.string().optional(),
     coverUrl: z.string().url().optional(),
+    /** The organizer lists it but says it isn't an exclusive (FR-043). */
+    notExclusive: z.literal(true).optional(),
   })
   .strict()
 
@@ -320,7 +327,7 @@ export interface MarketListLink {
 
 export interface ParsedMarketList {
   rows: MarketRow[]
-  /** Rows left out on purpose, and why (FR-028, FR-043). */
+  /** Rows left out on purpose, and why (FR-028). */
   skipped: { row: string; reason: string }[]
 }
 
@@ -383,8 +390,24 @@ Required contract tests in `wax-wishlist-data`:
 1. **Data repo, dormant.** Merge schemas, `markets.json`, `scripts/markets/`, the Germany adapter, and both workflows. No season carries markets data yet. Shipped clients see no change.
 2. **Fixture.** Run `ingest-market` with `--dry-run` against 2026 April and the 2026 German list. Record the row count, match share, and extras count in this document's appendix, set `minMatchShare` (OQ-2), and publish the sample (FR-037).
 3. **Apps.** Build iOS 1.5.0 and Android 1.5.0 against the sample. Ship both.
-4. **Go live.** When the 2027 April US list is published, run `ingest-market` for `de`. Old clients are unaffected whether or not step 3 has reached them.
+4. **Go live.** The watcher does this for April (below). For Black Friday, run `ingest-market` for `de` with the post's URL. Old clients are unaffected whether or not step 3 has reached them.
 5. **Docs.** Copy the final contract into `docs/data-contract/markets.md` in both app repos, update `README.md` in the data repo, and update the website's "US and UK" copy.
+
+### What happens on its own once this is on `main`
+
+1. `watch-markets` runs every day at 15:30 UTC. While `current.json` points at a past season it does nothing.
+2. The April 2027 US list is published, by `watch-rsd` or by the `ingest` workflow. `current.json` now points at `2027-april`.
+3. From then on, each daily run asks recordstoredaygermany.de for `/exklusive-releases/releases-zum-rsd-2027/`, once. If the page is missing or has no table, it waits for the next day. If the list matches under 30% of the season, it takes it for another year's and waits. If the site is down, or the list has under 50 rows or new columns, it opens an issue, changes nothing, and tries again the next day.
+4. On the first run that finds a good list, **with nobody approving it**, it merges the list, looks up Discogs ids and covers for the extras (about 260 in 2026), validates, and pushes to `main`. That commit adds `markets` to every release, `extras.json`, `markets/de.json` and the covers, and updates `seasons.json` and `current.json`.
+5. Shipped apps see a newer `contentUpdatedAt`, fetch `releases.json` again, and show the same list as before. 1.5 apps show the German list.
+6. It keeps checking every day through the event and merges again when a row changes. US, UK and daily-refresh runs keep the German data in place.
+
+Black Friday lists are never merged on their own.
+
+### How to stop it
+
+- **Before it merges:** once the workflow is on `main`, and not while a run is in progress, run `gh workflow disable watch-markets.yml`. Nothing German is then published until someone runs `ingest-market`. To resume: `gh workflow enable watch-markets.yml`.
+- **After it has merged:** disable the watcher first, or it merges the list again. Then delete `releases/2027-april/markets/` in a commit, and run the `refresh-art` workflow for `2027-april`. It removes `extras.json` and every `markets` field, which puts the season back as it was. `validate` fails on the commit in between; the refresh fixes that. The covers stay in `art/`, unused.
 
 ---
 
@@ -416,9 +439,10 @@ Answers from the data-repo build and Todd's decisions of 2026-12-28 are marked *
 - ⚠️ OPEN QUESTION OQ-4: **Ireland and Canada.** The UK organizers describe their event as covering the UK and Ireland, and `IE` maps to `us` today. Adding `IE` to market `uk` is a one-line registry change that only 1.5.0 clients would see. Canada's list source is unknown, so `CA` stays on `us`.
   **Answer:** `IE` joins `uk`. `CA` gets its own market later.
 - ⚠️ OPEN QUESTION OQ-5: **"Not RSD exclusive" rows.** FR-043 drops them. The alternative is to publish them with a new `category` value, which shipped clients would show with no category label. Confirm the drop.
-  **Answer:** still open. It affects one row of 643 in the two 2026 lists, and that one is dropped.
+  **Answer (Todd, 2026-12-29):** include them, without calling them Exclusive. FR-043 now says how. One row of 643 in the two 2026 lists is marked, and it matches the US list.
 - ⚠️ OPEN QUESTION OQ-6: **Promotion of an extra.** When a later US or UK revision adds a title that was an extra, it moves into `releases.json` under the US id. If the two ids differ, a user who wishlisted the extra loses that entry. The slug scheme is the same on both sides, so the ids usually match. This PRD accepts the gap. The fix, a `formerIds` field that clients migrate from, is a follow-up.
 - ⚠️ OPEN QUESTION OQ-7: **Reuse of the German site's covers and descriptions.** The pipeline copies them into the public data repo, as it does for the UK site. Confirm the same posture applies.
+  **Answer (Todd, 2026-12-29):** yes. Use the site's covers and descriptions, as for the UK site.
 
 ---
 
@@ -429,9 +453,10 @@ Answers from the data-repo build and Todd's decisions of 2026-12-28 are marked *
 | | April 2026 | Black Friday 2026 |
 |---|---|---|
 | Rows on the list | 504 | 139 |
-| Matched to the US or UK list | 239 (48%) | 128 (92%) |
+| Matched to the US or UK list | 240 (48%) | 128 (92%) |
 | New extras | 264 | 11 |
-| Rows skipped | 1 (Pink Floyd 2CD, "Not RSD exclusive") | 0 |
+| Rows skipped | 0 | 0 |
+| Rows marked "Not RSD exclusive" | 1, matched (Pink Floyd 2CD, on the US list as an exclusive) | 0 |
 | Matches the report asks to check (score under 0.8) | 2, both right | 0 |
 | Extras with no cover on the list | 2 | 0 |
 
@@ -443,10 +468,10 @@ April 2026 has no UK list, so its share is of the US list alone.
 
 | | Sample | Whole list |
 |---|---|---|
-| Wrong matches | 0 of 50 | 0 of 367 |
+| Wrong matches | 0 of 50 | 0 of 368 |
 | Missed matches, April | 1 of 40 | 6 of 264 (2.3%) |
 | Missed matches, Black Friday | 3 of 11 | 3 of 11 |
-| Rows on the wrong side | | 6 of 503 (1.2%) and 3 of 139 (2.2%) |
+| Rows on the wrong side | | 6 of 504 (1.2%) and 3 of 139 (2.2%) |
 
 A missed match shows one record twice: once from the US list without `de`, once as a German extra. In all nine the German list prints the artist or title differently (a typo, a translated title, a placeholder, another name for the same concert), and all nine are under "Possible missed matches" in the report. Loosening the matcher to catch them would risk wrong matches, which are worse, so they are left to overrides. Lucy Dacus ("tbc"), Neil Young and Bôa are likely rather than certain: artist, format and label group agree, but the titles don't settle it.
 
