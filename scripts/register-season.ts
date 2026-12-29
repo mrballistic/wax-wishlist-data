@@ -9,7 +9,7 @@ import {
   SeasonsListSchema,
 } from './types.js'
 
-const RAW_BASE =
+export const RAW_BASE =
   'https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases'
 
 const MONTH_NAMES: Record<string, string> = {
@@ -131,7 +131,12 @@ export async function registerSeason(
   const existingIdx = seasons.findIndex((s) => s.id === seasonId)
   const existingStatus = existingIdx >= 0 ? seasons[existingIdx]?.status : undefined
   const status: Season['status'] = existingStatus ?? 'upcoming'
-  const entry = buildSeason(seasonId, date, label, status)
+  const { markets, extrasUrl } = seasons[existingIdx] ?? {}
+  const entry: Season = {
+    ...buildSeason(seasonId, date, label, status),
+    // Set by the markets merge; a re-ingest of the US list doesn't change them.
+    ...(markets && extrasUrl ? { markets, extrasUrl } : {}),
+  }
 
   let next: Season[]
   if (existingIdx >= 0) {
