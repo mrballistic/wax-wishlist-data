@@ -7,6 +7,7 @@ import { applyDiscogsOverrides, isPinned, loadDiscogsOverrides } from './discogs
 import { enrichDiscogs } from './enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from './fetch-art.js'
 import { writeCurrent, writeReleases } from './generate-json.js'
+import { reapplyMarkets } from './markets/apply.js'
 import { enrichFromSite } from './rsd/enrich.js'
 import { getSiteIndex, type SiteIndex } from './rsd/site-index.js'
 import { CurrentSeasonSchema, isUsRelease, type RawRelease, type Release, ReleaseListSchema, toRawRelease } from './types.js'
@@ -104,6 +105,10 @@ export async function refreshSeason(
       console.warn(`current.json not stamped: ${(err as Error).message}`)
     }
   }
+
+  // The refresh fills fields on releases.json only; extras.json is rebuilt
+  // from the market lists, which are what decides who sells what.
+  await reapplyMarkets(opts.repoRoot, opts.seasonId, now)
 
   // An art failure must not lose the data changes above: the workflow commits
   // whatever was written as long as this script exits 0.

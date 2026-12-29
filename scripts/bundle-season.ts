@@ -1,9 +1,11 @@
-import { copyFile, cp, mkdir, readdir, readFile, stat } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import sharp from 'sharp'
 
-import { ReleaseListSchema } from './types.js'
+import { EXTRAS_FILE } from './markets/files.js'
+import { MARKETS_FILE } from './markets/registry.js'
+import { MarketsRegistrySchema, ReleaseListSchema } from './types.js'
 
 const REPO_ROOT = resolve(process.cwd())
 
@@ -93,9 +95,37 @@ export async function optimizeArtDirectory(
 }
 
 /**
+ * Copy the markets data the apps seed from: markets.json, and the season's
+ * extras.json when it has one. An extras.json left in the destination by an
+ * earlier season is removed, so it can't be seeded with this one.
+ */
+export async function bundleMarkets(
+  repoRoot: string,
+  seasonId: string,
+  destDir: string,
+): Promise<string[]> {
+  const registry = resolve(repoRoot, MARKETS_FILE)
+  MarketsRegistrySchema.parse(JSON.parse(await readFile(registry, 'utf8')))
+  await mkdir(destDir, { recursive: true })
+  const written = [resolve(destDir, MARKETS_FILE)]
+  await cp(registry, resolve(destDir, MARKETS_FILE))
+
+  const extras = resolve(repoRoot, 'releases', seasonId, EXTRAS_FILE)
+  const destExtras = resolve(destDir, EXTRAS_FILE)
+  if (await exists(extras)) {
+    ReleaseListSchema.parse(JSON.parse(await readFile(extras, 'utf8')))
+    await cp(extras, destExtras)
+    written.push(destExtras)
+  } else {
+    await rm(destExtras, { force: true })
+  }
+  return written
+}
+
+/**
  * CLI used by the iOS app's release pipeline. Copies the season's
- * releases.json and art/ directory (images downsized via
- * {@link optimizeArtDirectory}) into the caller-provided destination
+ * releases.json, extras.json (when present), art/ directory (images downsized
+ * via {@link optimizeArtDirectory}) and the repo's markets.json into the caller-provided destination
  * so the bundled seed is available for first-launch seeding.
  *
  * Usage: pnpm tsx scripts/bundle-season.ts <season-id> <destinationDir>
@@ -127,6 +157,9 @@ async function main(): Promise<void> {
   const destReleases = resolve(resolvedDest, 'releases.json')
   await cp(releasesPath, destReleases)
   console.log(`wrote: ${destReleases}`)
+  for (const path of await bundleMarkets(REPO_ROOT, seasonId, resolvedDest)) {
+    console.log(`wrote: ${path}`)
+  }
 
   if (await exists(artDir)) {
     const destArt = resolve(resolvedDest, 'art')

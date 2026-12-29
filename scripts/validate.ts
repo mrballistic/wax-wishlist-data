@@ -5,8 +5,26 @@ import type { ZodTypeAny } from 'zod'
 
 import { ART_CANDIDATES_FILE, ArtCandidatesSchema } from './art/candidates.js'
 import { DISCOGS_OVERRIDES_FILE, DiscogsOverridesSchema } from './discogs-overrides.js'
+import {
+  extrasPath,
+  loadExtras,
+  loadMarketList,
+  loadMarketOverrides,
+  readText,
+  savedMarketCodes,
+} from './markets/files.js'
+import { checkRegistry, checkSeasonMarkets, MARKETS_FILE } from './markets/registry.js'
 import { RSD_EVENTS_FILE, RsdEventsSchema } from './rsd/site-index.js'
-import { CurrentSeasonSchema, ReleaseListSchema, SeasonsListSchema } from './types.js'
+import {
+  CurrentSeasonSchema,
+  type MarketsRegistry,
+  MarketsRegistrySchema,
+  type Release,
+  ReleaseListSchema,
+  type SeasonsList,
+  SeasonsListSchema,
+} from './types.js'
+import { ukListPath } from './uk/files.js'
 import { CalendarSchema } from './watch/calendar.js'
 import { SourcesSchema } from './watch/sources.js'
 
@@ -72,7 +90,62 @@ async function validateOptional(path: string, schema: ZodTypeAny): Promise<Probl
   }
 }
 
-async function validateReleases(): Promise<Problem[]> {
+/** markets.json, which the apps read: must exist, and its own rules must hold. */
+async function validateRegistry(): Promise<{ problems: Problem[]; registry: MarketsRegistry | null }> {
+  const path = resolve(REPO_ROOT, MARKETS_FILE)
+  try {
+    const registry = MarketsRegistrySchema.parse(JSON.parse(await readFile(path, 'utf8')))
+    return { problems: checkRegistry(registry).map((message) => ({ path, message })), registry }
+  } catch (err) {
+    return { problems: [{ path, message: (err as Error).message }], registry: null }
+  }
+}
+
+/** Do the season's files agree about its markets? Also parses the lists and their overrides. */
+async function validateMarkets(
+  seasonId: string,
+  releases: Release[],
+  registry: MarketsRegistry,
+): Promise<Problem[]> {
+  const path = resolve(RELEASES_DIR, seasonId)
+  try {
+    const seasons: SeasonsList = SeasonsListSchema.parse(JSON.parse(await readFile(SEASONS_PATH, 'utf8')))
+    const current = CurrentSeasonSchema.parse(JSON.parse(await readFile(CURRENT_PATH, 'utf8')))
+    const lists = await savedMarketCodes(REPO_ROOT, seasonId)
+    for (const code of lists) {
+      await loadMarketList(REPO_ROOT, seasonId, code)
+      await loadMarketOverrides(REPO_ROOT, seasonId, code)
+    }
+    const season = seasons.find((s) => s.id === seasonId)
+    const extras = await loadExtras(REPO_ROOT, seasonId)
+    const messages = checkSeasonMarkets(
+      {
+        season,
+        releases,
+        extras,
+        hasUk: (await readText(ukListPath(REPO_ROOT, seasonId))) !== null,
+        lists,
+      },
+      registry,
+    )
+    if (
+      current.id === seasonId &&
+      `${current.markets}|${current.extrasUrl}` !== `${season?.markets}|${season?.extrasUrl}`
+    ) {
+      messages.push('current.json and seasons.json disagree about its markets')
+    }
+    if (extras) {
+      const artFiles = new Set(await readdir(resolve(path, 'art')).catch(() => []))
+      const covered = extras.filter((r) => r.artFilename && artFiles.has(r.artFilename))
+      coverageLines.push(`  ${seasonId} extras: ${covered.length} / ${extras.length} art files present`)
+    }
+    return messages.map((message) => ({ path, message }))
+  } catch (err) {
+    return [{ path: extrasPath(REPO_ROOT, seasonId), message: (err as Error).message }]
+  }
+}
+
+async function validateReleases(registry: MarketsRegistry | null): Promise<Problem[]> {
   const problems: Problem[] = []
   let entries: string[] = []
   try {
@@ -98,6 +171,7 @@ async function validateReleases(): Promise<Problem[]> {
       const artFiles = new Set(await readdir(resolve(dir, 'art')).catch(() => []))
       const covered = result.data.filter((r) => r.artFilename && artFiles.has(r.artFilename))
       coverageLines.push(`  ${entry}: ${covered.length} / ${result.data.length} art files present`)
+      if (registry) problems.push(...(await validateMarkets(entry, result.data, registry)))
     } catch (err) {
       problems.push({ path: releasesPath, message: `${(err as Error).message}` })
     }
@@ -106,13 +180,15 @@ async function validateReleases(): Promise<Problem[]> {
 }
 
 async function main(): Promise<void> {
+  const { problems: registryProblems, registry } = await validateRegistry()
   const problems = [
+    ...registryProblems,
     ...(await validateCurrent()),
     ...(await validateSeasons()),
     ...(await validateOptional(SOURCES_PATH, SourcesSchema)),
     ...(await validateOptional(CALENDAR_PATH, CalendarSchema)),
     ...(await validateOptional(RSD_EVENTS_PATH, RsdEventsSchema)),
-    ...(await validateReleases()),
+    ...(await validateReleases(registry)),
   ]
 
   if (coverageLines.length > 0) {

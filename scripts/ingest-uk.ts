@@ -6,6 +6,7 @@ import { applyDiscogsOverrides, isPinned, loadDiscogsOverrides } from './discogs
 import { enrichDiscogs } from './enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from './fetch-art.js'
 import { writeCurrent, writeReleases } from './generate-json.js'
+import { reapplyMarkets } from './markets/apply.js'
 import {
   CurrentSeasonSchema,
   type RawRelease,
@@ -188,6 +189,8 @@ export async function ingestUk(
 
   await writeUkList(opts.repoRoot, opts.seasonId, uk)
   await writeReleases(releasesPath, releases)
+  // Extra markets (Germany, …) keep their place on the revised list.
+  await reapplyMarkets(opts.repoRoot, opts.seasonId, d.now)
   const currentPath = resolve(opts.repoRoot, 'current.json')
   try {
     const current = CurrentSeasonSchema.parse(JSON.parse(await readFile(currentPath, 'utf8')))

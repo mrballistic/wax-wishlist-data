@@ -7,6 +7,7 @@ import { applyDiscogsOverrides, loadDiscogsOverrides } from '../discogs-override
 import { type DiscogsInput, enrichDiscogs } from '../enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from '../fetch-art.js'
 import { writeReleases } from '../generate-json.js'
+import { reapplyMarkets } from '../markets/apply.js'
 import { registerSeason } from '../register-season.js'
 import { enrichFromSite, isEmpty } from '../rsd/enrich.js'
 import { getSiteIndex, type SiteIndex } from '../rsd/site-index.js'
@@ -96,7 +97,8 @@ function withPrevious(raw: RawRelease, previous: Release | undefined): Release {
  * with one log line when the index is unavailable or fails.
  *
  * When the season has a UK list (`uk.json`), it is merged in after site
- * enrichment, so a US revision keeps the regions and the UK exclusives.
+ * enrichment, so a US revision keeps the regions and the UK exclusives. Extra
+ * markets' lists (`markets/<code>.json`) are re-applied once it's written.
  */
 export async function publishSeason(input: PublishInput, deps: PublishDeps = defaultPublishDeps): Promise<void> {
   const path = resolve(input.repoRoot, 'releases', input.seasonId, 'releases.json')
@@ -137,6 +139,7 @@ export async function publishSeason(input: PublishInput, deps: PublishDeps = def
     overrides,
   )
   await writeReleases(path, enriched)
+  await reapplyMarkets(input.repoRoot, input.seasonId)
   await deps.fetchArt(uk ? enriched.map(toRawRelease) : input.releases, input.seasonId, input.repoRoot)
   await deps.register(input.seasonId, input.date, input.label, input.repoRoot)
 }
