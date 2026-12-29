@@ -91,7 +91,9 @@ made-up row.
   season and write the files that changed. Every US or UK publish and the daily
   refresh end by re-applying the saved lists.
 - `releases/<season>/markets/<code>.json`: the parsed list, its URL, and a map
-  from row to extras id, so ids survive re-merges.
+  from row to extras id, so ids survive re-merges. When the list corrects a
+  row's format, the row keeps its id (so its cover, Discogs id and place on
+  wishlists) and its overrides. A corrected artist or title makes a new id.
 - `releases/<season>/markets/<code>-overrides.json` (optional): fixes, keyed by
   the row key in the report.
 

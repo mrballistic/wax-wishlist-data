@@ -4,10 +4,13 @@ import {
   formatMarketReport,
   type MarketInput,
   marketRowKey,
+  type MarketsMerge,
   matchShare,
   mergeMarkets,
 } from '../../scripts/markets/merge.js'
 import {
+  type Extra,
+  type MarketList,
   type MarketOverrides,
   type MarketRow,
   type Release,
@@ -116,6 +119,117 @@ describe('mergeMarkets', () => {
       'kraan-tapes-cd': 'kraan-tapes-de',
     })
     expect(second.results[0]?.extras.map((e) => e.isNew)).toEqual([true, false])
+  })
+
+  describe('a revision that corrects a format', () => {
+    /** Merge `lists` one after another, each on top of what the one before saved. */
+    const revise = (lists: MarketRow[][], over: Partial<MarketOverrides> = {}, on = CORE) => {
+      let saved: MarketList | undefined
+      let extras: Extra[] = []
+      return lists.map((rows) => {
+        const next = input('de', rows, over)
+        if (saved) {
+          next.list = { ...next.list, ids: saved.ids, renamed: saved.renamed }
+          next.previousRows = saved.rows
+        }
+        const m = mergeMarkets(on, [next], extras)
+        saved = m.lists[0]
+        extras = m.extras.map((e) => ({ ...e, discogsMasterId: e.discogsMasterId ?? 7 }))
+        return m
+      })
+    }
+    const idsByFormat = (m: MarketsMerge) => m.extras.map((e) => [e.format, e.id])
+    const lateef = (format: string) => row('Yusef Lateef', 'Lost in Sound', { format })
+
+    it('keeps the id, through every correction', () => {
+      const all = revise([[lateef('LP')], [lateef('LP (red)')], [lateef('2xLP (red)')]])
+      expect(all.map((m) => m.extras.map((e) => e.id))).toEqual(
+        Array(3).fill(['yusef-lateef-lost-in-sound']),
+      )
+      expect(all[2]?.extras[0]?.discogsMasterId).toBe(7)
+      expect(all[2]?.results[0]?.extras[0]?.isNew).toBe(false)
+      expect(all[2]?.lists[0]?.ids).toEqual({
+        'yusef-lateef-lost-in-sound-2xlp-red': 'yusef-lateef-lost-in-sound',
+      })
+    })
+
+    it('keeps both ids when a title has two formats and either or both change', () => {
+      const [first, one, both] = revise([
+        [lateef('LP'), lateef('CD')],
+        [lateef('2xCD'), lateef('LP')],
+        [lateef('3xCD'), lateef('LP (red)')],
+      ])
+      const [lp, cd] = ['yusef-lateef-lost-in-sound', 'yusef-lateef-lost-in-sound-de']
+      expect(first && idsByFormat(first)).toEqual([
+        ['LP', lp],
+        ['CD', cd],
+      ])
+      expect(new Map(one && (idsByFormat(one) as [string, string][]))).toEqual(
+        new Map([
+          ['LP', lp],
+          ['2xCD', cd],
+        ]),
+      )
+      expect(new Map(both && (idsByFormat(both) as [string, string][]))).toEqual(
+        new Map([
+          ['LP (red)', lp],
+          ['3xCD', cd],
+        ]),
+      )
+    })
+
+    it('gives a new format its own id while the old row is still there', () => {
+      const [, second] = revise([[lateef('LP')], [lateef('LP (red)'), lateef('LP')]])
+      expect(second?.lists[0]?.ids).toEqual({
+        'yusef-lateef-lost-in-sound-lp': 'yusef-lateef-lost-in-sound',
+        'yusef-lateef-lost-in-sound-lp-red': 'yusef-lateef-lost-in-sound-de',
+      })
+    })
+
+    it('doesn’t hand an id to another title', () => {
+      const [, second] = revise([
+        [row('Kraan', 'Tapes')],
+        [row('Kraan', 'Tapes II', { format: 'CD' })],
+      ])
+      expect(second?.extras.map((e) => e.id)).toEqual(['kraan-tapes-ii'])
+    })
+
+    it('takes the row’s overrides along, and says so, on every later merge', () => {
+      const wahr = (format: string) => row('Jon Anderson', 'Wahr', { format })
+      const on = [...CORE, core('true', 'Jon Anderson & The Band Geeks', 'True')]
+      const gold = (format: string) => row('ABBA', 'Gold', { format })
+      const list = (f: string) => [wahr(f), gold(f), row('Kraan', 'Tapes', { format: f })]
+      const all = revise(
+        [list('LP'), list('LP (red)'), list('LP (red)'), list('2xLP'), list('LP')],
+        {
+          match: { 'jon-anderson-wahr-lp': 'true' },
+          marketOnly: ['abba-gold-lp'],
+          skip: ['kraan-tapes-lp'],
+        },
+        on,
+      )
+      for (const m of all) {
+        expect(m.soldIn.get('true')).toEqual(['de'])
+        expect(m.extras.map((e) => e.id)).toEqual(['abba-gold-de'])
+        expect(m.results[0]?.staleOverrides).toEqual([])
+      }
+      expect(all[3]?.results[0]?.movedOverrides).toEqual([
+        { from: 'jon-anderson-wahr-lp', to: 'jon-anderson-wahr-2xlp' },
+        { from: 'abba-gold-lp', to: 'abba-gold-2xlp' },
+        { from: 'kraan-tapes-lp', to: 'kraan-tapes-2xlp' },
+      ])
+      // Corrected back: the overrides name real rows again, so nothing is left to remember.
+      expect(all[4]?.lists[0]).not.toHaveProperty('renamed')
+      const result = all[3]?.results[0]
+      expect(result && formatMarketReport(result, 'x')).toContain(
+        '- `abba-gold-lp` → `abba-gold-2xlp`',
+      )
+    })
+
+    it('leaves a list alone that no override was moved for', () => {
+      const [, second] = revise([[lateef('LP')], [lateef('CD')]])
+      expect(second?.lists[0]).not.toHaveProperty('renamed')
+    })
   })
 
   it('keeps an extra’s Discogs id, and its description when the list drops it', () => {

@@ -243,6 +243,8 @@ export const MarketListSchema = z
     rows: z.array(MarketRowSchema).min(1),
     /** Row key → id in extras.json, so ids survive re-merges. */
     ids: z.record(z.string().min(1)).default({}),
+    /** Row key in the overrides file → that row's key now, when the list has corrected its format since. */
+    renamed: z.record(z.string().min(1)).optional(),
   })
   .strict()
 export type MarketList = z.infer<typeof MarketListSchema>

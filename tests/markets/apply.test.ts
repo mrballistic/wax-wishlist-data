@@ -165,6 +165,20 @@ describe('a merged season', () => {
     }
   })
 
+  it('keeps an extra’s id, cover slot and Discogs id when the list corrects its format, twice', async () => {
+    const repo = await registered(APRIL)
+    await merge(repo, APRIL, april)
+    const find = async () =>
+      (await load(repo, APRIL)).extras.filter((e) => e.title === 'Lost in Sound')
+    const before = await find()
+    expect(before).toMatchObject([{ id: 'yusef-lateef-lost-in-sound', format: '2xLP' }])
+    for (const format of ['LP (red)', '2xLP (red)']) {
+      const rows = april.rows.map((r) => (r.title === 'Lost in Sound' ? { ...r, format } : r))
+      await merge(repo, APRIL, { ...april, rows })
+      expect(await find()).toEqual(before.map((e) => ({ ...e, format })))
+    }
+  })
+
   it('writes nothing new the second time, and stamps current.json only on a change', async () => {
     const repo = await registered(FRIDAY)
     const currentPath = join(repo, 'current.json')

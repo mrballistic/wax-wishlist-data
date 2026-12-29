@@ -7,17 +7,19 @@ import {
   NOT_EXCLUSIVE,
   type Release,
 } from '../types.js'
-import { displayArtist, matchUk, scorePair, ukRowKey } from '../uk/merge.js'
+import { displayArtist, matchUk, scorePair } from '../uk/merge.js'
 
 import type { SkippedRow } from './adapter.js'
+import { correctedKeys, marketRowKey, recordSlug } from './revision.js'
 import { orderMarkets } from './stamp.js'
 
-/** Stable key for a market row, used by the overrides, the id map and reports. */
-export const marketRowKey = (row: MarketRow): string => ukRowKey(row)
+export { marketRowKey }
 
 export interface MarketInput {
   list: MarketList
   overrides: MarketOverrides
+  /** The rows `list` replaces, when it's a revision: what its `ids` and `renamed` were made for. */
+  previousRows?: MarketRow[]
 }
 
 export interface MarketMatch {
@@ -57,6 +59,8 @@ export interface MarketMergeResult {
   nearMisses: NearMiss[]
   /** Override keys that named a missing row or release. */
   staleOverrides: string[]
+  /** Overrides applied to a row whose key has changed since they were written. */
+  movedOverrides: { from: string; to: string }[]
 }
 
 export interface MarketsMerge {
@@ -83,6 +87,55 @@ const VARIOUS = /^various\b/i
 
 const describeRow = (r: MarketRow): string => `${r.artist}: ${r.title} (${r.format})`
 
+/**
+ * A revision with what was known about its old rows carried to the rows they
+ * became: extras keep their ids, and overrides still find their row. The
+ * overrides file is a person's, so it isn't rewritten; the list remembers
+ * which key each override goes to (`renamed`).
+ */
+function followRows({ list, overrides, previousRows }: MarketInput): {
+  ids: Record<string, string>
+  overrides: MarketOverrides
+  renamed: Record<string, string>
+  moved: { from: string; to: string }[]
+} {
+  const corrected = correctedKeys(previousRows ?? list.rows, list.rows)
+  const ids = { ...list.ids }
+  for (const [from, to] of corrected) {
+    const id = list.ids[from]
+    if (id !== undefined) ids[to] = id
+  }
+
+  const keys = new Set(list.rows.map(marketRowKey))
+  const named = new Set([
+    ...Object.keys(overrides.match),
+    ...overrides.marketOnly,
+    ...overrides.skip,
+  ])
+  const renamed: Record<string, string> = {}
+  const moved: { from: string; to: string }[] = []
+  for (const from of named) {
+    if (keys.has(from)) continue
+    const last = list.renamed?.[from] ?? from
+    const to = corrected.get(last) ?? last
+    if (to !== from) renamed[from] = to
+    // An override written for the row as it is now wins over one that followed it.
+    if (keys.has(to) && !named.has(to)) moved.push({ from, to })
+  }
+  const target = new Map(moved.map((m) => [m.from, m.to]))
+  const now = (key: string): string => target.get(key) ?? key
+  return {
+    ids,
+    overrides: {
+      match: Object.fromEntries(Object.entries(overrides.match).map(([k, id]) => [now(k), id])),
+      marketOnly: overrides.marketOnly.map(now),
+      skip: overrides.skip.map(now),
+    },
+    renamed,
+    moved,
+  }
+}
+
 /** `slug`, then `slug-<market>`, then `slug-<market>-2`, … until it's free. */
 function freeId(base: string, market: string, taken: (id: string) => boolean): string {
   if (!taken(base)) return base
@@ -96,7 +149,8 @@ function freeId(base: string, market: string, taken: (id: string) => boolean): s
  *
  * Markets go in alphabetical order. A row is matched to releases.json first
  * (the UK matcher: artist and title, format as a tie-break, one-to-one); then
- * it keeps the extra it had before (the list's `ids`); then it is matched to
+ * it keeps the extra it had before (the list's `ids`, also when a revision has
+ * corrected its format since); then it is matched to
  * the extras other markets have; and otherwise it becomes a new extra. So one
  * record is one release however many lists it's on, and its id doesn't depend
  * on which market was added first.
@@ -118,7 +172,9 @@ export function mergeMarkets(
   const lists: MarketList[] = []
   const results: MarketMergeResult[] = []
 
-  for (const { list, overrides } of sorted) {
+  for (const input of sorted) {
+    const { list } = input
+    const { ids: savedIds, overrides, renamed, moved } = followRows(input)
     const market = list.market
     const skipped: SkippedRow[] = []
     const byKey = new Map<string, MarketRow>()
@@ -187,7 +243,7 @@ export function mergeMarkets(
       const id = overrides.match[key]
       return id !== undefined && known(id) ? id : undefined
     })
-    settle((key) => list.ids[key])
+    settle((key) => savedIds[key])
 
     // Other markets' extras: those built above, and those a later market
     // already owns (its list is saved, so it had them before this market).
@@ -204,11 +260,9 @@ export function mergeMarkets(
     settle((key) => shared.get(key))
 
     for (const key of open) {
-      const row = rowOf(key)
-      const base = slugify(`${displayArtist(row.artist)} ${row.title}`)
       claim(
         key,
-        freeId(base, market, (id) => coreIds.has(id) || extras.has(id) || reserved.has(id)),
+        freeId(recordSlug(rowOf(key)), market, (id) => coreIds.has(id) || extras.has(id) || reserved.has(id)),
       )
     }
 
@@ -243,11 +297,15 @@ export function mergeMarkets(
         ...overrides.marketOnly.filter((k) => !byKey.has(k)),
         ...overrides.skip.filter((k) => !list.rows.some((r) => marketRowKey(r) === k)),
       ],
+      movedOverrides: moved,
     })
-    lists.push({
+    const saved: MarketList = {
       ...list,
       ids: Object.fromEntries(Object.entries(ids).sort(([a], [b]) => (a < b ? -1 : 1))),
-    })
+      renamed,
+    }
+    if (Object.keys(renamed).length === 0) delete saved.renamed
+    lists.push(saved)
   }
 
   return { extras: [...extras.values()], soldIn, lists, results }
@@ -296,6 +354,11 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
     ...section(
       'Stale overrides',
       result.staleOverrides.map((k) => `- \`${k}\``),
+    ),
+    ...section(
+      'Overrides that followed a changed row',
+      result.movedOverrides.map((m) => `- \`${m.from}\` → \`${m.to}\``),
+      `The list corrected these rows' formats. The overrides still apply; use the new keys when you next edit \`${file}\`.`,
     ),
     ...section(
       'Skipped rows',

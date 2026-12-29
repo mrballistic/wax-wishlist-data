@@ -248,6 +248,7 @@ describe('fillMarketCovers', () => {
     nearMisses: [],
     skipped: [],
     staleOverrides: [],
+    movedOverrides: [],
     extras: Object.entries(ids).map(([id, coverUrl]) => ({
       key: id,
       id,

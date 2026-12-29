@@ -67,8 +67,14 @@ export async function buildMarkets(
   const inputs: MarketInput[] = []
   for (const code of codes) {
     const saved = await loadMarketList(repoRoot, seasonId, code)
-    const list = incoming?.market === code ? { ...incoming, ids: saved?.ids ?? {} } : saved
-    if (list) inputs.push({ list, overrides: await loadMarketOverrides(repoRoot, seasonId, code) })
+    const revised = incoming?.market === code ? incoming : undefined
+    const list = revised ? { ...revised, ids: saved?.ids ?? {}, renamed: saved?.renamed } : saved
+    if (!list) continue
+    inputs.push({
+      list,
+      overrides: await loadMarketOverrides(repoRoot, seasonId, code),
+      ...(revised && saved ? { previousRows: saved.rows } : {}),
+    })
   }
   const merged = mergeMarkets(releases, inputs, (await loadExtras(repoRoot, seasonId)) ?? [])
   const hasUk = (await readText(ukListPath(repoRoot, seasonId))) !== null

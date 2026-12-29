@@ -82,7 +82,7 @@ Terms used below:
 - **FR-010.** `releases/<season>/extras.json` shall be an array of release objects. Each shall have a `markets` array holding no core code, shall have no `regions` key, and shall have `category` `exclusive` or `not-exclusive` (FR-043), `quantity` `null`, and `upc` `null`.
 - **FR-011.** Release ids shall be unique across `releases.json` and `extras.json` within a season.
 - **FR-012.** An extra's id shall be `slugify(artist + " " + title)`. When that id exists in either file, the pipeline shall append `-<market code>` of the first market that lists it, then `-2`, `-3`, and so on until the id is unique.
-- **FR-013.** The pipeline shall keep an extra's id stable across re-merges by recording each market row key and the id it produced in `releases/<season>/markets/<code>.json`, and reusing that id while the row still produces an extra.
+- **FR-013.** The pipeline shall keep an extra's id stable across re-merges by recording each market row key and the id it produced in `releases/<season>/markets/<code>.json`, and reusing that id while the row still produces an extra. A row key holds the format, so a corrected format makes a new key. When a revision replaces a row with one of the same artist and title, the new row shall take over the old row's id and its overrides (FR-029); with several formats of one title, the same kind of disc comes first. A corrected artist or title still makes a new id, as it does on the US and UK lists.
 - **FR-014.** The pipeline shall store an extra's cover as `releases/<season>/art/<id>.jpg`, the same directory and naming as every release, so `artBaseUrl` serves both files.
 - **FR-015.** Any change to `extras.json`, or to any `markets` value, shall stamp `contentUpdatedAt` in `current.json` when the season is the current season.
 - **FR-016.** `scripts/types.ts` shall define Zod schemas for every shape in section 6, and `ReleaseSchema`, `SeasonSchema`, and `CurrentSeasonSchema` shall stay `.strict()`.
@@ -100,7 +100,7 @@ Terms used below:
 - **FR-027.** `ingest-market.ts` shall refuse to merge, and exit non-zero, when the season has no `releases.json`, when the parsed list has fewer rows than the adapter's `minRows`, or when the share of rows matching `releases.json` is below the adapter's `minMatchShare`. The last case throws `MarketListMismatchError`, as `UkListMismatchError` does today.
   - Once a list is saved, it shall also refuse a new version that drops more than 15% of the saved rows (`MarketRevisionError`), the US gate's limit. Rows are compared by artist and title, so corrected formats don't count. `--allow-removals`, and the workflow's `allow-removals` input, turn this off for one run; the watcher never does.
 - **FR-028.** The match report shall list: row count, matched count, new extras, rows skipped and why, rows marked not exclusive (matched and extra), and the matches to check, chosen by the same rule `formatUkReport` uses for the UK report. The workflow shall append it to the GitHub step summary.
-- **FR-029.** `releases/<season>/markets/<code>-overrides.json` shall support three keys: `match` (row key to release id), `marketOnly` (row keys forced to be extras), and `skip` (row keys dropped).
+- **FR-029.** `releases/<season>/markets/<code>-overrides.json` shall support three keys: `match` (row key to release id), `marketOnly` (row keys forced to be extras), and `skip` (row keys dropped). An override whose row had its format corrected shall keep applying to that row: `markets/<code>.json` records the row's new key in `renamed`, and the report lists it. The pipeline never edits the overrides file.
 - **FR-030.** After merging, the pipeline shall run Discogs enrichment and the art cascade on new extras, exactly as `ingest-uk.ts` does for UK exclusives. The cascade tries the adapter's cover URL first and never replaces existing art.
 - **FR-031.** Every step that rewrites `releases.json` (`ingest.ts`, the `watch-rsd` publish, `ingest-uk.ts`, and the daily refresh) shall re-apply every saved `markets/<code>.json` afterward, in alphabetical order of market code, so a US or UK revision never drops markets data.
 - **FR-032.** The gate, the site repair, and the recordstoreday.com daily refresh shall never read or write `extras.json` rows, as they already skip UK exclusives.
@@ -275,7 +275,7 @@ markets: z.array(MarketCodeSchema).min(1).optional(),
 | File | Purpose |
 |---|---|
 | `releases/<season>/extras.json` | Published. Releases sold in no core market. |
-| `releases/<season>/markets/<code>.json` | Pipeline state. The parsed list, its source URL and ETag, and the row-key-to-id map (FR-013). Not read by the apps. |
+| `releases/<season>/markets/<code>.json` | Pipeline state. The parsed list, its source URL and ETag, and the row-key-to-id map and moved override keys (FR-013, FR-029). Not read by the apps. |
 | `releases/<season>/markets/<code>-overrides.json` | Optional hand fixes (FR-029). |
 
 ```ts
@@ -302,6 +302,8 @@ export const MarketListSchema = z
     rows: z.array(MarketRowSchema).min(1),
     /** Row key → extras id, so ids survive re-merges. */
     ids: z.record(z.string().min(1)).default({}),
+    /** Key in the overrides file → that row's key now, after a corrected format. */
+    renamed: z.record(z.string().min(1)).optional(),
   })
   .strict()
 
