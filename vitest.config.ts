@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    globalSetup: ['tests/helpers/temp-dir.ts'],
     globals: false,
     coverage: {
       provider: 'v8',
