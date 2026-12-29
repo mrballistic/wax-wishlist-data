@@ -71,7 +71,7 @@ Terms used below:
 ### 4.1 Data contract (wax-wishlist-data)
 
 - **FR-001.** The repo shall hold a `markets.json` file at its root, shaped as section 6.1 defines, listing every market the pipeline can publish.
-- **FR-002.** `markets.json` shall always contain the entries `us` and `uk`. `uk` shall list the countries `GB`, `IM`, `JE`, and `GG`, matching the shipped clients.
+- **FR-002.** `markets.json` shall always contain the entries `us` and `uk`. `uk` shall list the countries `GB`, `IM`, `JE`, `GG`, and `IE`. Ireland is new (OQ-4): shipped clients keep sending it to `us`.
 - **FR-003.** A country code shall appear in at most one market's `countries` array. `validate.ts` shall fail when a country appears in two.
 - **FR-004.** A season object (in `current.json` and `seasons.json`) shall gain two optional fields: `markets` (array of market codes) and `extrasUrl` (absolute URL). Both are present, or both are absent.
 - **FR-005.** The pipeline shall write `markets` and `extrasUrl` on a season only when at least one extra market's list is merged into it. A season with only US and UK lists stays a v3 season, byte-identical to today.
@@ -117,7 +117,7 @@ Terms used below:
 - **FR-043.** The parser shall drop a row whose `FORMAT` contains `Not RSD exclusive` (any case) and report it as skipped.
 - **FR-044.** The parser shall remove bracketed tags matching `[RSD <year> EX]` from `title`, and shall remove the phrase `ex-US ONLY` (any case) from `format`.
 - **FR-045.** The parser shall rewrite formats to the US list's conventions: straight inch marks (`12"`), and `2xLP` style disc counts.
-- **FR-046.** The Germany adapter shall set `minRows` to 50. OQ-2 sets its `minMatchShare`.
+- **FR-046.** The Germany adapter shall set `minRows` to 50. Its `minMatchShare` is 0.3 (OQ-2).
 - **FR-047.** `markets.json` shall list market `de` with countries `DE`, `AT`, `CH`, in that order.
 
 ### 4.4 Both apps
@@ -198,7 +198,7 @@ Versions below were read from the repos on 2026-12-28. They weren't looked up ag
   "version": 1,
   "markets": [
     { "code": "us", "countries": ["US"] },
-    { "code": "uk", "countries": ["GB", "IM", "JE", "GG"] },
+    { "code": "uk", "countries": ["GB", "IM", "JE", "GG", "IE"] },
     { "code": "de", "countries": ["DE", "AT", "CH"] }
   ]
 }
@@ -314,6 +314,14 @@ export const MarketOverridesSchema = z
 export interface MarketListLink {
   url: string
   etag?: string
+  /** The list itself, when discover had to download it, so a run fetches it once. */
+  body?: Buffer
+}
+
+export interface ParsedMarketList {
+  rows: MarketRow[]
+  /** Rows left out on purpose, and why (FR-028, FR-043). */
+  skipped: { row: string; reason: string }[]
 }
 
 export interface MarketAdapter {
@@ -324,7 +332,7 @@ export interface MarketAdapter {
   minMatchShare: number
   /** The list for this season, or null while none is published. */
   discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | null>
-  parse(body: Buffer): Promise<MarketRow[]>
+  parse(body: Buffer): Promise<ParsedMarketList>
 }
 ```
 
@@ -397,12 +405,71 @@ Required contract tests in `wax-wishlist-data`:
 
 ## 11. Open questions
 
-Resolve these before handing the document to Claude Code.
+Answers from the data-repo build and Todd's decisions of 2026-12-28 are marked **Answer**.
 
 - ⚠️ OPEN QUESTION OQ-1: **Where the German list lives each year.** The 2026 list is a post at `recordstoredaygermany.de/?p=14288`. The address of the 2027 list is unknown until it's posted. Until a stable entry point is confirmed, `discover` for `de` returns `null` and the first merge of each season is manual (`ingest-market` with a URL), as `ingest-uk` was before `watch-uk`.
+  **Answer:** the April list has its own page each year, `/exklusive-releases/releases-zum-rsd-<year>/`, so `discover` finds it. The Black Friday list is a news post at a dated address and stays manual.
 - ⚠️ OPEN QUESTION OQ-2: **Germany's `minMatchShare`.** Unmeasured. The UK value is 0.3 against a measured 74% overlap. Set it from the step 2 dry run.
+  **Answer:** 0.3. The right event matched 48% (April) and 92% (Black Friday); the wrong one never more than 7%. See the appendix.
 - ⚠️ OPEN QUESTION OQ-3: **Does Germany run a Black Friday list?** If not, November seasons never cover `de`, and German users get the FR-058 notice every fall. Confirm that this is the wanted behavior.
+  **Answer:** yes, it does.
 - ⚠️ OPEN QUESTION OQ-4: **Ireland and Canada.** The UK organizers describe their event as covering the UK and Ireland, and `IE` maps to `us` today. Adding `IE` to market `uk` is a one-line registry change that only 1.5.0 clients would see. Canada's list source is unknown, so `CA` stays on `us`.
+  **Answer:** `IE` joins `uk`. `CA` gets its own market later.
 - ⚠️ OPEN QUESTION OQ-5: **"Not RSD exclusive" rows.** FR-043 drops them. The alternative is to publish them with a new `category` value, which shipped clients would show with no category label. Confirm the drop.
+  **Answer:** still open. It affects one row of 643 in the two 2026 lists, and that one is dropped.
 - ⚠️ OPEN QUESTION OQ-6: **Promotion of an extra.** When a later US or UK revision adds a title that was an extra, it moves into `releases.json` under the US id. If the two ids differ, a user who wishlisted the extra loses that entry. The slug scheme is the same on both sides, so the ids usually match. This PRD accepts the gap. The fix, a `formerIds` field that clients migrate from, is a follow-up.
 - ⚠️ OPEN QUESTION OQ-7: **Reuse of the German site's covers and descriptions.** The pipeline copies them into the public data repo, as it does for the UK site. Confirm the same posture applies.
+
+---
+
+## 12. Appendix: dry run, 2026-12-29
+
+`ingest-market --dry-run` for `de` against both 2026 seasons, from the frozen pages in `tests/fixtures/markets/` and the live `releases.json` of that day.
+
+| | April 2026 | Black Friday 2026 |
+|---|---|---|
+| Rows on the list | 504 | 139 |
+| Matched to the US or UK list | 239 (48%) | 128 (92%) |
+| New extras | 264 | 11 |
+| Rows skipped | 1 (Pink Floyd 2CD, "Not RSD exclusive") | 0 |
+| Matches the report asks to check (score under 0.8) | 2, both right | 0 |
+| Extras with no cover on the list | 2 | 0 |
+
+April 2026 has no UK list, so its share is of the US list alone.
+
+**Choosing `minMatchShare`.** Each German list against every other season we hold matched 2% to 7%. The lowest right answer is 48%. 0.3 sits well clear of both, and is the UK's value.
+
+**Checked by eye.** A random sample of 50 matches (30 April, 20 Black Friday) and 51 extras (40 April, all 11 Black Friday), comparing artist, title, format, label and, for matches, both lists' descriptions. After that, every remaining row's artist and title.
+
+| | Sample | Whole list |
+|---|---|---|
+| Wrong matches | 0 of 50 | 0 of 367 |
+| Missed matches, April | 1 of 40 | 6 of 264 (2.3%) |
+| Missed matches, Black Friday | 3 of 11 | 3 of 11 |
+| Rows on the wrong side | | 6 of 503 (1.2%) and 3 of 139 (2.2%) |
+
+A missed match shows one record twice: once from the US list without `de`, once as a German extra. In all nine the German list prints the artist or title differently (a typo, a translated title, a placeholder, another name for the same concert), and all nine are under "Possible missed matches" in the report. Loosening the matcher to catch them would risk wrong matches, which are worse, so they are left to overrides. Lucy Dacus ("tbc"), Neil Young and Bôa are likely rather than certain: artist, format and label group agree, but the titles don't settle it.
+
+```json
+// 2026-april/markets/de-overrides.json
+{
+  "match": {
+    "alabster-deplume-dear-children-of-our-children-i-knew-cremisan-lp": "alabaster-deplume-dear-children-of-our-children-i-knew-cremisan",
+    "various-artists-drum-corpse-volume-1-resistance-drums-lp": "drum-corpse-drum-corpse-volume-1-resistance-drums",
+    "jon-anderson-wahr-2xlp": "jon-anderson-the-band-geeks-true",
+    "lucy-dacus-tbc-7-single": "lucy-dacus-planting-tomatoes",
+    "air-moon-safari-live-at-the-herodes-atticus-odeon-athenes-lp-140g-black-vinyl": "air-air-moon-safari-the-athens-concert",
+    "neil-young-the-chrome-hearts-as-time-explodes-2xlp-140g-clear-vinyl": "neil-young-the-chrome-hearts-the-live-album"
+  }
+}
+// 2026-november/markets/de-overrides.json
+{
+  "match": {
+    "boa-duvet-walk-with-me-7": "boa-duvet-25th-anniversary-7",
+    "tangerine-dream-portland-concert-april-20th-1977-2xlp": "tangerine-dream-live-at-paramount-theatre-portland-or-1977",
+    "tangerine-dream-portland-concert-april-20th-1977-2xcd": "tangerine-dream-live-at-paramount-theatre-portland-or-1977-2"
+  }
+}
+```
+
+**Second formats.** Matching is one-to-one, so a CD whose LP is on the US list becomes an extra when the US list has no CD (Alcatrazz in April; Archive and Grateful Dead on Black Friday). That is right: only Germany sells that CD.

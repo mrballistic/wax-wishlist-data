@@ -22,6 +22,7 @@ seasons.json              # history of all seasons, newest first
 sources.json              # watch-rsd state: every RSD bucket PDF seen and its outcome
 calendar.json             # April event dates (Black Friday is computed)
 rsd-events.json           # season id → recordstoreday.com PromotionalEvent id
+markets.json              # country lists ("markets") and the countries each serves
 releases/
   <season-id>/
     releases.json         # full release list for the season
@@ -30,11 +31,13 @@ releases/
     discogs-overrides.json  # hand fixes for Discogs matches (optional)
     uk.json               # the parsed recordstoreday.co.uk list (optional)
     uk-overrides.json     # hand fixes for UK↔US matching (optional)
+    extras.json           # releases sold in no US or UK store (optional; docs/markets.md)
+    markets/              # other countries' parsed lists and hand fixes (optional)
 manual-art/               # hand-curated art overrides, named by release id
 scripts/                  # TypeScript ingestion + validation tooling
-tests/                    # Vitest suite (reads frozen fixtures, never the live files)
-docs/                     # design specs, the UK contract (uk-regions.md), samples/
-.github/workflows/        # validate / ingest / watch-rsd / watch-uk / status / art pipelines
+tests/                    # Vitest suite (reads frozen fixtures; only the v3 byte-for-byte check reads live files)
+docs/                     # design specs, the UK and markets contracts (uk-regions.md, markets.md), samples/
+.github/workflows/        # validate / ingest / watch-rsd / watch-uk / markets / status / art pipelines
 ```
 
 ## Data contract
@@ -102,6 +105,10 @@ for when they are filled.
 `["us"]`). Once a season's UK list is merged, every release has it: `["us"]`,
 `["us","uk"]`, or `["uk"]` for a UK exclusive, which is an extra release that
 isn't on the US list. See [UK list and regions](#uk-list-and-regions).
+
+`markets` (on releases and season objects) and `extrasUrl` (on season objects)
+appear only in a season with another country's list merged, which none has yet.
+See [Other countries' lists](#other-countries-lists-markets).
 
 ## Prerequisites
 
@@ -328,6 +335,27 @@ by hand. Until then no season has a `uk.json`, so nothing above changes the
 published data. A real merged sample for app testing is in
 [`docs/samples/2026-november-releases-with-uk.json`](docs/samples/2026-november-releases-with-uk.json).
 
+## Other countries' lists (markets)
+
+Any number of other country lists can be merged into a season without changing
+what shipped apps read. Germany (also Austria and Switzerland) is the first.
+Full details, including how to add a country: [`docs/markets.md`](docs/markets.md).
+
+- Every release gets `markets`, e.g. `["us","uk","de"]`. What no US or UK store
+  sells goes in `releases/<season-id>/extras.json`, which only apps from 1.5
+  fetch. `regions` is unchanged.
+- **Watcher** (`watch-markets.yml`, daily 15:30 UTC): merges each country's list
+  for the upcoming season when it's new or revised. Failures open one
+  `watch-markets: could not merge the <code> list for <season-id>` issue.
+- **Manual:** the `ingest-market` workflow, or
+
+  ```sh
+  pnpm tsx scripts/ingest-market.ts <season-id> <market> <list-url> [--dry-run]
+  pnpm tsx scripts/ingest-market.ts <season-id> <market>     # re-merge after editing overrides
+  ```
+
+**Status (2026-12-29):** dormant. No season has an extra market merged.
+
 ## Season promotion flow
 
 1. A new PDF drops. **watch-rsd** picks it up on its next daily run and
@@ -348,6 +376,7 @@ published data. A real merged sample for app testing is in
    is the manual override).
 4. Once the US list is published, **watch-uk** merges the UK list when
    recordstoreday.co.uk links it (see [UK list and regions](#uk-list-and-regions)).
+   **watch-markets** does the same for other countries' lists.
 5. The apps poll `current.json`: a change in `id` prompts a download, a newer
    `contentUpdatedAt` refetches the season's releases, and a change in
    `status` updates silently.
@@ -384,6 +413,12 @@ published data. A real merged sample for app testing is in
 - **ingest-uk.yml** — manual dispatch only. Inputs: `season-id` and an
   optional `pdfUrl` (blank re-merges the saved `uk.json`). Merges, validates
   and commits to the branch it was run from.
+- **watch-markets.yml** — daily cron (15:30 UTC) plus manual dispatch. Merges
+  other countries' lists for the upcoming season and commits to `main`; see
+  [Other countries' lists](#other-countries-lists-markets).
+- **ingest-market.yml** — manual dispatch only. Inputs: `season-id`, `market`
+  and an optional `listUrl` (blank re-merges the saved list). Merges, validates
+  and commits to the branch it was run from.
 
 `artFilename` is always `<id>.jpg`: it names the release's art slot, not a
 promise the file exists. `pnpm validate` prints per-season art coverage.
@@ -405,6 +440,7 @@ of the organizations below.
 | —    | [recordstoreday.com](https://recordstoreday.com/) event listings + product images           | Album art (`rsd-site` tier)                                                                             | [Record Store Day](https://recordstoreday.com/)                                                   |
 | —    | RSD's public S3 bucket (distributor art packs)                                              | Album art (`rsd-bucket` tier)                                                                           | [Record Store Day](https://recordstoreday.com/)                                                   |
 | —    | [recordstoreday.co.uk](https://www.recordstoreday.co.uk/) list PDFs + release pages         | UK list (`regions`, UK exclusives) and UK exclusives' description, tracklist and cover                  | [Record Store Day UK](https://www.recordstoreday.co.uk/)                                          |
+| —    | [recordstoredaygermany.de](https://www.recordstoredaygermany.de/) release lists | German list (`markets`, extras), with descriptions and covers | [Record Store Day Germany](https://www.recordstoredaygermany.de/) |
 
 The tier numbers above are the historical labels used in the coverage
 summary; the order the cascade actually tries sources in is described

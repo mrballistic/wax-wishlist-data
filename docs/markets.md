@@ -1,0 +1,133 @@
+# Markets (data contract v4)
+
+Status: built, dormant. No season has an extra market merged, so nothing the
+apps download has changed. Spec: [`FEATURE_PRD_markets.md`](FEATURE_PRD_markets.md),
+which also has the [dry-run results](FEATURE_PRD_markets.md#12-appendix-dry-run-2026-12-29).
+It extends [`uk-regions.md`](uk-regions.md) (contract v3), which stays in force.
+
+## What changes in the data contract
+
+A **market** is one country list. `us` and `uk` are the core markets: their
+releases are in `releases.json`, as before. Any other market is an **extra
+market**, and what only extra markets sell goes in a second file,
+`extras.json`, which shipped apps never fetch.
+
+| Where | Field | Meaning |
+|---|---|---|
+| `markets.json` (repo root) | | Every market, with the countries it serves. The first country is the primary one. |
+| Season object | `markets` | Markets this season covers: `us`, `uk`, then the rest alphabetically. |
+| Season object | `extrasUrl` | URL of `extras.json`. Present exactly when `markets` is. |
+| Release | `markets` | Markets that sell it. On every release of a season with an extra market, on none otherwise. |
+
+In `extras.json`, `markets` never holds a core code, there is no `regions`,
+`category` is `exclusive`, and `quantity` and `upc` are `null`. Extras have no
+`rsdUrl` or `tracklist`. Ids are unique across both files, and covers are in the
+same `art/` directory.
+
+`regions` still holds only `us` and `uk`. Shipped apps read a release with an
+unknown region as a US release, so a `de` there would put German records on
+every US shopper's list.
+
+**A season with no extra market keeps every byte it has today.** Removing a
+season's last market list restores its files. `tests/markets/apply.test.ts`
+checks both against the live season files as well as the frozen ones.
+
+## Germany (`de`: Germany, Austria, Switzerland)
+
+`scripts/markets/de/` reads the release table on recordstoredaygermany.de. The
+list is typed in by hand from several distributors' sheets, so the parser
+brings the rows to the US list's style:
+
+- **Artist:** `BLAKEY, ART & JAZZ MESSENGERS, The` → "Art Blakey & The Jazz
+  Messengers". Capitals are recased, using the spelling in the row's own
+  description when it has one ("McGregor", "XTC").
+- **Title:** event tags go (`[RSD 2026 EX]`, `(RSD26)`, `– RSD Exclusive 26`).
+  Notes about the pressing move to the format, so "Tusk (Colored)" has the id
+  another country's "Tusk" would have.
+- **Format:** straight inch marks and `2xLP`. The list often prints a bare
+  "LP" for a double album and the 2 in its INHALT column, so that count is used
+  (it agrees with the US list on 97% of the rows they share).
+- **Description:** as printed, in German or English.
+- Rows marked "Not RSD exclusive" are dropped and reported.
+
+The April list has a predictable address, so the watcher finds it. The Black
+Friday list is a news post at a dated address: merge it with its URL.
+
+The site sends no ETag. The watcher compares the parsed rows with the saved
+ones instead, in one page request a day.
+
+## Pipeline
+
+- `scripts/markets/adapter.ts`: the interface a market implements.
+- `scripts/markets/merge.ts`: matches a list to `releases.json` with the UK
+  matcher (artist + title, format as a tie-break, one-to-one), then to other
+  markets' extras, then makes extras of the rest.
+- `scripts/markets/stamp.ts`, `apply.ts`: put `markets` on the releases and the
+  season and write the files that changed. Every US or UK publish and the daily
+  refresh end by re-applying the saved lists.
+- `releases/<season>/markets/<code>.json`: the parsed list, its URL, and a map
+  from row to extras id, so ids survive re-merges.
+- `releases/<season>/markets/<code>-overrides.json` (optional): fixes, keyed by
+  the row key in the report.
+
+  ```json
+  {
+    "match": { "jon-anderson-wahr-2xlp": "jon-anderson-the-band-geeks-true" },
+    "marketOnly": ["a-wrongly-matched-row-lp"],
+    "skip": ["not-a-record-lp"]
+  }
+  ```
+
+  `match` takes the id of any release or extra. `marketOnly` keeps a row off
+  the US and UK list. `skip` drops it.
+
+- `scripts/ingest-market.ts` / the `ingest-market` workflow:
+
+  ```sh
+  pnpm tsx scripts/ingest-market.ts <season-id> <market> <list-url> [--dry-run]
+  pnpm tsx scripts/ingest-market.ts <season-id> <market>     # re-merge after editing overrides
+  pnpm tsx scripts/ingest-market.ts <season-id> <market> <list-url> --from=<saved copy> --dry-run
+  ```
+
+  `--from` reads the list from a file and fetches nothing. The report lists
+  matches to check, and **possible missed matches**: extras that look like a
+  release nothing on the list matched. Read those first. In both 2026 lists
+  every error found by eye was in that section.
+
+- Extras get a Discogs id and a cover when they are ingested: the list's own
+  cover first, then the usual cascade. The daily refresh doesn't look for
+  what's still missing; re-run `ingest-market` with no URL to try again.
+- `scripts/watch-markets.ts` / `watch-markets` (daily, 15:30 UTC, after
+  `watch-uk`): merges each market's list for the upcoming season when it's new
+  or revised.
+
+`watch-markets` starts running as soon as it is on `main`, and it will merge
+Germany's April 2027 list the day after both lists are out. That is safe for
+shipped apps. To decide the moment yourself, run
+`gh workflow disable watch-markets.yml` after merging, as was done for
+`watch-uk`.
+
+## Adding a market
+
+1. Write `scripts/markets/<code>/` with a `MarketAdapter`. `text.ts` has the
+   helpers for capitals, "Surname, First" and typographic quotes.
+2. Add it to `ADAPTERS` in `scripts/markets/index.ts`.
+3. Add its code and countries to `markets.json`. A country can be in one market
+   only.
+4. Dry-run it on a past list, read the report, and set `minRows` and
+   `minMatchShare` from what you find.
+
+## Samples
+
+Real merges of the 2026 lists for the apps to test with, made 2026-12-29 by the
+matcher alone (no overrides). They aren't served to the apps, `extrasUrl` in
+them points at a file that isn't there, and extras have no Discogs ids or
+covers.
+
+- `samples/2026-april-with-de/`: US and German lists. 353 releases (239 also in
+  Germany) and 264 extras.
+- `samples/2026-november-with-de/`: US, UK and German lists, so it has every
+  combination: 225 releases, 16 of them UK exclusives Germany also has, and 11
+  extras.
+
+Each has `releases.json`, `extras.json` and `season.json` (the season object).
