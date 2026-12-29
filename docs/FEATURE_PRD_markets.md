@@ -1,0 +1,408 @@
+# Feature PRD: Markets (data contract v4)
+
+Status: draft, 2026-12-28. Owner: Todd Greco.
+Repos: `wax-wishlist-data` (owns the contract), `wax-wishlist-ios`, `wax-wishlist-android`.
+Supersedes nothing. Extends `docs/uk-regions.md` (contract v3), which stays in force.
+
+---
+
+## 1. Overview
+
+Wax Wishlist covers two Record Store Day lists today: the US list and the UK list. Other countries publish their own lists, with titles a US or UK shopper can't buy. The two direct competitors already cover several countries.
+
+This feature adds **markets**: any number of country lists per season, merged into one catalog, without breaking any shipped app version. Germany (which also serves Austria and Switzerland) is the first new market. Australia and Italy follow on the same contract with no further app release.
+
+**Why a new contract instead of more `regions` values.** Shipped clients (iOS 1.4.0, Android 1.4.0) read a release whose `regions` holds only unknown codes as a US release (`ShoppingRegion.effective`, `RegionRules.effectiveRegions`). A `["de"]` release in `releases.json` would show to every US shopper as buyable in the US. So v4 leaves `releases.json` and `regions` exactly as they are and puts everything new where old clients never look.
+
+- **Deployment target:** static JSON and art in `wax-wishlist-data`, served from `raw.githubusercontent.com`. No backend, no accounts, no analytics.
+- **Primary persona:** a collector who shops Record Store Day outside the US and UK, starting with Germany, Austria, and Switzerland.
+- **Deadline:** the 2026 April list was published on 4 February 2026. Target: the data repo and both apps are live before 1 February 2027, so the 2027 April list lands with markets working.
+
+---
+
+## 2. Goals and non-goals
+
+### Goals
+
+- G1. A shopper in Germany, Austria, or Switzerland sees their own list by default, on first launch, with no setup.
+- G2. Shipped clients (iOS 1.4.0, Android 1.4.0, and earlier) behave exactly as today after v4 data is published. Zero changed bytes in the fields they read.
+- G3. Adding a market after this release needs a pipeline adapter and one `markets.json` entry. It needs no app release and no new translated strings.
+- G4. A release has one identity across all markets, so "Other regions" browsing and the wishlist keep working across lists.
+- G5. Wishlists and Day-of results survive the upgrade on both platforms.
+
+### Non-goals
+
+- NG1. Store finders, maps, or per-store stock.
+- NG2. Translating release data. Artist, title, label, format, and description ship as the source list prints them.
+- NG3. Changing how the UK list is parsed, matched, or stored. UK exclusives stay in `releases.json`.
+- NG4. Per-market event dates. A season keeps one `date`.
+- NG5. Adapters for Australia, Italy, or any market other than Germany.
+
+---
+
+## 3. Personas and user stories
+
+**Jonas, Berlin.** Shops Record Store Day at two Berlin stores. Uses the German list, in English or German. Has never opened the app.
+
+**Alex, Portland.** The existing PRD persona. Shops the US list and likes to see what other countries got.
+
+**Todd, maintainer.** Runs the pipeline from GitHub Actions and fixes bad matches by editing an overrides file.
+
+| ID | Story | Acceptance criteria |
+|---|---|---|
+| US-1 | As Jonas, I want Browse to show the German list when I first open the app so that I only plan for records my stores can stock. | Device region `DE`, `AT`, or `CH` selects market `de` on first launch. Browse's default scope shows every release whose markets include `de`, and no others. |
+| US-2 | As Jonas, I want to know when a drop has no German list so that I don't trust the wrong list. | For a season that doesn't cover `de`, Browse shows the US list and a one-line notice naming Germany. |
+| US-3 | As Alex, I want to browse what other countries got so that I can hunt imports later. | The "Other regions" scope shows every release from every market. Each release Alex can't buy locally carries a badge naming where it is sold. |
+| US-4 | As Alex, I want my app to keep working exactly as before so that an update doesn't change my list. | With market `us`, Browse's default scope shows the same releases, in the same order, as contract v3 for the same season. |
+| US-5 | As Todd, I want to add a market's list with one workflow run so that a new country takes minutes. | `ingest-market` with a season id, a market code, and a list URL merges the list, writes a match report to the step summary, and commits. |
+| US-6 | As Todd, I want to correct a wrong match without code so that one bad row doesn't block a publish. | Editing `releases/<season>/markets/<code>-overrides.json` and re-running `ingest-market` with no URL re-merges the saved list with the fix applied. |
+
+---
+
+## 4. Functional requirements
+
+Terms used below:
+
+- **Core markets:** `us` and `uk`. Their releases live in `releases.json`.
+- **Extra market:** any other market code.
+- **v4 season:** a season whose season object has a `markets` array.
+- **Extras:** releases sold in no core market. They live in `extras.json`.
+
+### 4.1 Data contract (wax-wishlist-data)
+
+- **FR-001.** The repo shall hold a `markets.json` file at its root, shaped as section 6.1 defines, listing every market the pipeline can publish.
+- **FR-002.** `markets.json` shall always contain the entries `us` and `uk`. `uk` shall list the countries `GB`, `IM`, `JE`, and `GG`, matching the shipped clients.
+- **FR-003.** A country code shall appear in at most one market's `countries` array. `validate.ts` shall fail when a country appears in two.
+- **FR-004.** A season object (in `current.json` and `seasons.json`) shall gain two optional fields: `markets` (array of market codes) and `extrasUrl` (absolute URL). Both are present, or both are absent.
+- **FR-005.** The pipeline shall write `markets` and `extrasUrl` on a season only when at least one extra market's list is merged into it. A season with only US and UK lists stays a v3 season, byte-identical to today.
+- **FR-006.** A v4 season's `markets` array shall contain `us`, shall contain `uk` when `releases/<season>/uk.json` exists, and shall contain every merged extra market. Order: `us`, `uk`, then the rest alphabetically.
+- **FR-007.** A release object shall gain one optional field, `markets` (array of market codes, at least one). In a v4 season every release in `releases.json` and in `extras.json` shall carry it.
+- **FR-008.** The pipeline shall never write a code other than `us` or `uk` into `regions`, in any file.
+- **FR-009.** For every release in a v4 season's `releases.json`, the core codes in `markets` shall equal `regions` when `regions` is present, and shall equal `["us"]` when `regions` is absent.
+- **FR-010.** `releases/<season>/extras.json` shall be an array of release objects. Each shall have a `markets` array holding no core code, shall have no `regions` key, and shall have `category` `exclusive`, `quantity` `null`, and `upc` `null`.
+- **FR-011.** Release ids shall be unique across `releases.json` and `extras.json` within a season.
+- **FR-012.** An extra's id shall be `slugify(artist + " " + title)`. When that id exists in either file, the pipeline shall append `-<market code>` of the first market that lists it, then `-2`, `-3`, and so on until the id is unique.
+- **FR-013.** The pipeline shall keep an extra's id stable across re-merges by recording each market row key and the id it produced in `releases/<season>/markets/<code>.json`, and reusing that id while the row still produces an extra.
+- **FR-014.** The pipeline shall store an extra's cover as `releases/<season>/art/<id>.jpg`, the same directory and naming as every release, so `artBaseUrl` serves both files.
+- **FR-015.** Any change to `extras.json`, or to any `markets` value, shall stamp `contentUpdatedAt` in `current.json` when the season is the current season.
+- **FR-016.** `scripts/types.ts` shall define Zod schemas for every shape in section 6, and `ReleaseSchema`, `SeasonSchema`, and `CurrentSeasonSchema` shall stay `.strict()`.
+- **FR-017.** `scripts/validate.ts` shall check FR-003 and FR-006 through FR-011 for every season, and shall also fail when a `markets` array on a release holds a code missing from the season's `markets` or from `markets.json`.
+
+### 4.2 Pipeline (wax-wishlist-data)
+
+- **FR-020.** `scripts/markets/adapter.ts` shall define the `MarketAdapter` interface from section 6.6. Each extra market has one adapter under `scripts/markets/<code>/`.
+- **FR-021.** `scripts/markets/merge.ts` shall match each market row against, in order: the season's `releases.json` releases, then the existing extras. It shall reuse the artist, title, and format scoring that `scripts/uk/merge.ts` uses, by exporting that scoring from `uk/merge.ts` without changing its results. Matching is one-to-one.
+- **FR-022.** A row that matches no release shall become a new extra, built from the row's artist (written the US way via `displayArtist`), title, label, format, description, and cover.
+- **FR-023.** `scripts/markets/stamp.ts` shall compute every release's `markets` as: its core codes (FR-009), plus every extra market with a row matched to it. It shall write codes in the order `us`, `uk`, then alphabetical.
+- **FR-024.** When no extra market is merged into a season, `stamp.ts` shall remove `markets` from every release and remove `markets` and `extrasUrl` from the season, restoring a v3 season.
+- **FR-025.** `scripts/ingest-market.ts` shall run as `pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [list-url] [--dry-run]`. With a URL it fetches, parses, saves, and merges the list. Without a URL it re-merges the saved `markets/<code>.json`.
+- **FR-026.** With `--dry-run`, `ingest-market.ts` shall write no file and shall print the match report.
+- **FR-027.** `ingest-market.ts` shall refuse to merge, and exit non-zero, when the season has no `releases.json`, when the parsed list has fewer rows than the adapter's `minRows`, or when the share of rows matching `releases.json` is below the adapter's `minMatchShare`. The last case throws `MarketListMismatchError`, as `UkListMismatchError` does today.
+- **FR-028.** The match report shall list: row count, matched count, new extras, rows skipped and why, and the matches to check, chosen by the same rule `formatUkReport` uses for the UK report. The workflow shall append it to the GitHub step summary.
+- **FR-029.** `releases/<season>/markets/<code>-overrides.json` shall support three keys: `match` (row key to release id), `marketOnly` (row keys forced to be extras), and `skip` (row keys dropped).
+- **FR-030.** After merging, the pipeline shall run Discogs enrichment and the art cascade on new extras, exactly as `ingest-uk.ts` does for UK exclusives. The cascade tries the adapter's cover URL first and never replaces existing art.
+- **FR-031.** Every step that rewrites `releases.json` (`ingest.ts`, the `watch-rsd` publish, `ingest-uk.ts`, and the daily refresh) shall re-apply every saved `markets/<code>.json` afterward, in alphabetical order of market code, so a US or UK revision never drops markets data.
+- **FR-032.** The gate, the site repair, and the recordstoreday.com daily refresh shall never read or write `extras.json` rows, as they already skip UK exclusives.
+- **FR-033.** `.github/workflows/ingest-market.yml` shall expose `workflow_dispatch` inputs `season-id`, `market`, and `listUrl` (optional), and shall share the `refresh-art` concurrency group.
+- **FR-034.** `scripts/watch-markets.ts` and `.github/workflows/watch-markets.yml` shall run daily at 15:30 UTC, after `watch-uk`. For the upcoming season and each adapter, the watcher calls `discover`, and merges when the list URL or ETag differs from the saved `markets/<code>.json`.
+- **FR-035.** `watch-markets` shall exit quietly when the season's US list isn't published, when `discover` returns `null`, or on `MarketListMismatchError`. Any other failure shall open one issue per season and market, titled `watch-markets: could not merge the <code> list for <season>`, which the next clean run closes.
+- **FR-036.** `scripts/bundle-season.ts` shall copy `extras.json` (when present) and `markets.json` into the app bundle output beside `releases.json`.
+- **FR-037.** The repo shall publish `docs/samples/2026-april-with-de/` holding a real merged `releases.json`, `extras.json`, and season object for 2026 April with the German list, for the apps to use as a test fixture. The live `releases/2026-april/` files are not modified by this step.
+
+### 4.3 Germany adapter (wax-wishlist-data)
+
+- **FR-040.** `scripts/markets/de/parse.ts` shall parse the release table on recordstoredaygermany.de, whose columns are, in order: `COVER`, `INTERPRET:IN`, `TITEL`, `INFO`, `FORMAT`, `INHALT`, `LABEL`, `GENRE`, `RELEASE`, `VERTRIEB`.
+- **FR-041.** The parser shall map `INTERPRET:IN` to `artist`, `TITEL` to `title`, `INFO` to `description`, `FORMAT` to `format`, `LABEL` to `label`, `GENRE` to `genre`, and the `COVER` image `src` to `coverUrl`. An empty `COVER` cell yields no `coverUrl`.
+- **FR-042.** The parser shall use no HTML library. It follows the convention in `scripts/watch/bucket.ts`: a small parser for a fixed schema, tested against a frozen fixture of the 2026 page.
+- **FR-043.** The parser shall drop a row whose `FORMAT` contains `Not RSD exclusive` (any case) and report it as skipped.
+- **FR-044.** The parser shall remove bracketed tags matching `[RSD <year> EX]` from `title`, and shall remove the phrase `ex-US ONLY` (any case) from `format`.
+- **FR-045.** The parser shall rewrite formats to the US list's conventions: straight inch marks (`12"`), and `2xLP` style disc counts.
+- **FR-046.** The Germany adapter shall set `minRows` to 50. OQ-2 sets its `minMatchShare`.
+- **FR-047.** `markets.json` shall list market `de` with countries `DE`, `AT`, `CH`, in that order.
+
+### 4.4 Both apps
+
+- **FR-050.** The app shall decode `markets` on a release as an optional string array, and `markets` and `extrasUrl` on a season as optional values. An unknown or malformed value in these fields shall never fail decoding of the list.
+- **FR-051.** The app shall hold a markets registry: the bundled `markets.json` on first launch, replaced by the remote copy on each successful update check. A failed fetch keeps the stored copy.
+- **FR-052.** When a season has `extrasUrl`, the app shall fetch `releasesUrl` and `extrasUrl` and store the union as the season's releases.
+- **FR-053.** When either fetch fails, the app shall change nothing for that season: it adds, updates, and deletes no release, and it keeps the stored `contentUpdatedAt`. The app shows the existing failure message where the user started the action, and the silent daily check fails silently.
+- **FR-054.** The app shall compute a release's **effective markets** as: the lowercased, trimmed `markets` codes when `markets` is present and non-empty; otherwise the result of that platform's current v3 rule (`ShoppingRegion.effective` with `hasRegionData` on iOS, `RegionRules.effectiveRegions` on Android), unchanged.
+- **FR-055.** The app shall treat a season as **covering** market `M` as follows. v4 season: `M` is in the season's `markets`. v3 season: `us` is always covered, `uk` is covered when any release in the season has `regions`, and no other market is covered.
+- **FR-056.** The **active market** for a season shall be the user's chosen market when the season covers it, and `us` otherwise. Browse filtering, badges, counts, and empty states shall all use the active market.
+- **FR-057.** Browse shall keep three scopes, with these rules for active market `M`: "Available here" (default) shows releases whose effective markets include `M`; "Only here" shows releases whose effective markets equal `{M}`; "Other regions" shows every release.
+- **FR-058.** When a season doesn't cover the user's chosen market, Browse shall show a one-line notice above the list: "No {market name} list for this drop. Showing the US list." The notice is not dismissible and disappears when the season covers the market.
+- **FR-059.** A release whose effective markets exclude the active market shall carry a region badge wherever a badge shows today: Browse, release details, the Wishlist, Day-of Mode, and PDF exports.
+- **FR-060.** The badge text shall come from one localized format string with one placeholder (English: "%@ only"). The placeholder is the release's effective market codes, uppercased, in season order, joined by ", ". With more than two codes it is the first two, then " +N". Examples: "UK only", "DE only", "DE, AU only", "DE, AU +1 only".
+- **FR-061.** Both apps shall remove the strings "UK exclusive" and "US only" in favor of FR-060.
+- **FR-062.** Release details shall gain a "Sold in" row listing the full name of every effective market, in season order. The app hides the row for a release in a v3 season with no `regions`.
+- **FR-063.** The app shall build a market's display name from the platform's localized country names for its `countries`: one country shows that name; several show the names joined by the locale's list formatter ("Germany, Austria, and Switzerland"). The app ships no per-market strings.
+- **FR-064.** Market `uk` shall display as the localized name of `GB` only, and market `us` as the localized name of `US`, matching today's Settings labels.
+- **FR-065.** Settings' "Shopping in" control shall list every market in the registry, sorted by display name in the device locale. Choosing one updates Browse immediately, as today.
+- **FR-066.** On first launch the app shall pick the market whose `countries` contains the device region code, and `us` when none does. It stores the choice once, as today, so later travel doesn't move it.
+- **FR-067.** An existing install shall keep its stored choice. The stored values `us` and `uk` are already valid market codes. The storage keys don't change (`settings.shoppingRegion` on iOS, `shopping_region` on Android).
+- **FR-068.** When the stored market code is missing from the registry, the app shall use `us` for filtering and leave the stored value untouched.
+- **FR-069.** The Wishlist shall never drop or hide a release because of its markets.
+- **FR-070.** Search shall match across every release in the current scope, including extras.
+- **FR-071.** The first launch after upgrading shall refetch the current season once, even when `contentUpdatedAt` is unchanged, so markets data arrives without waiting for a feed update. The refetch keeps every wishlist item and Day-of outcome.
+- **FR-072.** The bundled seed shall include `markets.json`, and `extras.json` when the seed season has one. First launch stays fully populated with no network call.
+
+### 4.5 iOS only
+
+- **FR-080.** `ShoppingRegion` shall become a struct wrapping a market code, built from the registry, replacing the two-case enum. `RegionScope` keeps its three cases.
+- **FR-081.** `Release` (SwiftData) shall gain `markets: [String]?`. `Season` shall gain `markets: [String]?` and `extrasUrlString: String?`. All three are optional so SwiftData migrates them without a custom migration.
+- **FR-082.** `SeasonCatalogFetching` shall gain `fetchExtras(for:)`. The downloader calls `ReleaseStore.upsert` once with the union of both lists, so the store deletes rows missing from both and keeps rows in either.
+- **FR-083.** `WidgetSnapshotBuilder` shall use the active market (FR-056) for every count it writes.
+- **FR-084.** `DataEndpoints` shall gain the `markets.json` URL. The forbidden-strings CI check stays green: no market source host appears in user-visible strings.
+
+### 4.6 Android only
+
+- **FR-090.** `Region` shall become a value class wrapping a market code, built from the registry, replacing the two-entry enum. `RegionRules` keeps its function names and gains the registry as a parameter.
+- **FR-091.** The Room database shall move to version 4 with a migration that runs: `ALTER TABLE releases ADD COLUMN markets TEXT`, `ALTER TABLE seasons ADD COLUMN markets TEXT`, `ALTER TABLE seasons ADD COLUMN extrasUrl TEXT`, and clears `contentUpdatedAt` on every season row (the v3 migration's pattern, satisfying FR-071).
+- **FR-092.** The build shall export `app/schemas/.../4.json`, and `MigrationTest` shall cover 3 to 4 with a wishlist row and an outcome that both survive.
+- **FR-093.** `WaxWishlistRepository.upsertSeasonAndReleases` shall take the union of both lists and run its delete and insert in one transaction, so FR-053 holds.
+- **FR-094.** `scripts/sync_localizations_from_ios.py` shall bring in the new strings (FR-058, FR-060, FR-062) from iOS. `scripts/write_region_strings.py` shall stop writing the two removed strings.
+
+### 4.7 Edge cases, stated once
+
+- **FR-100.** A v4 season with an empty `extras.json` (`[]`) is valid. The apps treat it as no extras.
+- **FR-101.** A release with `markets` present but empty is invalid. `validate.ts` rejects it. The apps treat it as `markets` absent (FR-054).
+- **FR-102.** Past seasons stay read-only. A past season that later gains a market list is refetched only when the user opens "Check for Updates" on it, as today.
+- **FR-103.** When "Available here" yields zero releases, Browse shows the existing empty state with its "Other regions" action.
+
+---
+
+## 5. Technical requirements
+
+⚠️ DEVIATION: this feature extends three existing codebases. The skill's default stack (Vue, Vuetify, CDK, Bedrock) doesn't apply. Each repo keeps its current stack and its pinned versions. No dependency is added or upgraded.
+
+Versions below were read from the repos on 2026-12-28. They weren't looked up against registries, because nothing is being upgraded.
+
+| Repo | Stack | Pinned today |
+|---|---|---|
+| wax-wishlist-data | Node, pnpm, TypeScript (strict), Zod, Vitest, ESLint, Prettier | Node >= 24, pnpm 10.33.0, TypeScript 5.7.2, Zod 3.23.8, Vitest 2.1.8, ESLint 8.57.1 |
+| wax-wishlist-ios | Swift 6 strict concurrency, SwiftUI, SwiftData, Swift Testing, SwiftLint, Tuist | iOS 26 minimum, app version 1.4.0 |
+| wax-wishlist-android | Kotlin, Jetpack Compose, Room, kotlinx.serialization, OkHttp | AGP 9.4.1, Gradle 9.6.0, app 1.4.0 (versionCode 8) |
+
+- TypeScript stays at 5.7.2. Moving to a newer major is out of scope here.
+- New pipeline code makes no LLM calls.
+- Target app versions: iOS 1.5.0 and Android 1.5.0 (versionCode 9).
+
+---
+
+## 6. Data model
+
+### 6.1 `markets.json` (new, repo root)
+
+```json
+{
+  "version": 1,
+  "markets": [
+    { "code": "us", "countries": ["US"] },
+    { "code": "uk", "countries": ["GB", "IM", "JE", "GG"] },
+    { "code": "de", "countries": ["DE", "AT", "CH"] }
+  ]
+}
+```
+
+```ts
+export const MarketCodeSchema = z.string().regex(/^[a-z]{2,3}$/)
+
+export const MarketSchema = z
+  .object({
+    code: MarketCodeSchema,
+    /** ISO 3166-1 alpha-2, uppercase. The first is the market's primary country. */
+    countries: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1),
+  })
+  .strict()
+
+export const MarketsRegistrySchema = z
+  .object({ version: z.literal(1), markets: z.array(MarketSchema).min(2) })
+  .strict()
+```
+
+Served at `https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/markets.json`.
+
+### 6.2 Season object (`current.json`, `seasons.json`)
+
+```jsonc
+{
+  "id": "2027-april",
+  "label": "April Drop 2027",
+  "date": "2027-04-17",
+  "status": "upcoming",
+  "releasesUrl": "https://.../releases/2027-april/releases.json",
+  "artBaseUrl": "https://.../releases/2027-april/art/",
+  "contentUpdatedAt": "2027-02-10T15:31:02.000Z", // current.json only
+  "markets": ["us", "uk", "de"],                    // new, optional
+  "extrasUrl": "https://.../releases/2027-april/extras.json" // new, optional
+}
+```
+
+### 6.3 Release object
+
+```jsonc
+// In releases.json: on a core list, so `regions` is unchanged from v3.
+{ "id": "a-ha-analogue", "...": "...", "regions": ["us", "uk"], "markets": ["us", "uk", "de"] }
+
+// In releases.json: a UK exclusive that Germany also got.
+{ "id": "the-coral-butterfly-house", "...": "...", "regions": ["uk"], "markets": ["uk", "de"] }
+
+// In extras.json: sold in no core market. No `regions` key.
+{ "id": "die-sterne-posen", "...": "...", "category": "exclusive", "quantity": null, "upc": null, "markets": ["de"] }
+```
+
+```ts
+// Added to ReleaseSchema:
+markets: z.array(MarketCodeSchema).min(1).optional(),
+```
+
+### 6.4 What each client version reads
+
+| Client | `releases.json` | `regions` | `markets` | `extras.json` | Result |
+|---|---|---|---|---|---|
+| iOS and Android 1.4.0 and earlier | yes | yes | ignored (unknown key) | never fetched | Identical to today |
+| iOS and Android 1.5.0, v3 season | yes | yes | absent | none | Identical to 1.4.0 |
+| iOS and Android 1.5.0, v4 season | yes | fallback only | yes | yes | Markets behavior |
+
+### 6.5 Per-season pipeline files
+
+| File | Purpose |
+|---|---|
+| `releases/<season>/extras.json` | Published. Releases sold in no core market. |
+| `releases/<season>/markets/<code>.json` | Pipeline state. The parsed list, its source URL and ETag, and the row-key-to-id map (FR-013). Not read by the apps. |
+| `releases/<season>/markets/<code>-overrides.json` | Optional hand fixes (FR-029). |
+
+```ts
+export const MarketRowSchema = z
+  .object({
+    artist: z.string().min(1),
+    title: z.string().min(1),
+    label: z.string(),
+    format: z.string().min(1),
+    description: z.string().optional(),
+    genre: z.string().optional(),
+    coverUrl: z.string().url().optional(),
+  })
+  .strict()
+
+export const MarketListSchema = z
+  .object({
+    market: MarketCodeSchema,
+    sourceUrl: z.string().url(),
+    etag: z.string().min(1).optional(),
+    fetchedAt: z.string().datetime(),
+    rows: z.array(MarketRowSchema).min(1),
+    /** Row key → extras id, so ids survive re-merges. */
+    ids: z.record(z.string().min(1)).default({}),
+  })
+  .strict()
+
+export const MarketOverridesSchema = z
+  .object({
+    match: z.record(z.string().min(1)).default({}),
+    marketOnly: z.array(z.string().min(1)).default([]),
+    skip: z.array(z.string().min(1)).default([]),
+  })
+  .strict()
+```
+
+`genre` is captured in `markets/<code>.json` and not published. Publishing it is a separate backlog item.
+
+### 6.6 Adapter interface
+
+```ts
+export interface MarketListLink {
+  url: string
+  etag?: string
+}
+
+export interface MarketAdapter {
+  code: string
+  /** Fewer parsed rows than this means the parse failed. */
+  minRows: number
+  /** Share of rows that must match releases.json, or the list is another event's. */
+  minMatchShare: number
+  /** The list for this season, or null while none is published. */
+  discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | null>
+  parse(body: Buffer): Promise<MarketRow[]>
+}
+```
+
+### 6.7 External sources
+
+| Source | Access | Notes |
+|---|---|---|
+| recordstoredaygermany.de release list | Anonymous HTTPS GET of an HTML page | The 2026 list is a ten-column table with a "Stand" (as-of) date and a linked PDF. Fetch at most once per watcher run, 60-second timeout, as `ingest-uk.ts` does. |
+
+---
+
+## 7. UI and UX notes
+
+- **No new screens.** Every change lands on a surface that exists: the Settings market picker, the Browse scope filter and notice, the region badge, and one new details row.
+- **Settings.** "Shopping in" changes from a two-option control to a list. On iOS use a `Picker` in a navigation link row. On Android use a single-choice dialog. Both show the current market's name in the row.
+- **Browse notice (FR-058).** One line of secondary text directly above the list, below the search field and filter controls. No icon, no accent color. It is information, not a warning.
+- **Badge (FR-060).** Keeps today's component and Region Indigo tint (`TintedBadge` on iOS, `RegionBadge` on Android). Only the text changes. Text must stay on one line at the largest Dynamic Type and font-scale settings; the "+N" rule is what guarantees this.
+- **Details "Sold in" row (FR-062).** A new row in the existing metadata block, after "Pressing". Full market names wrap onto further lines.
+- **Loading and errors.** No new states. The extras fetch rides inside the existing season download and refresh, with its existing progress and failure messages (FR-053).
+- **Copy rules.** The existing compliance rules hold: no event trademarks as branding, and no mention of any data source or host.
+
+---
+
+## 8. CI and quality gates
+
+Each repo's existing CI must stay green. Nothing below is new tooling.
+
+1. **Linting.** `pnpm lint` passes with zero errors in `wax-wishlist-data`. SwiftLint passes with zero warnings in `wax-wishlist-ios`. `android-ci.yml`'s lint step passes in `wax-wishlist-android`.
+2. **Tests and coverage.** 100% of tests pass in all three repos. New pipeline modules under `scripts/markets/` reach at least 80% line coverage (`pnpm test --coverage`). New business logic on iOS (effective markets, coverage, active market, badge text) reaches 80% under Swift Testing. Android adds unit tests for the same four rules plus `MigrationTest` 3 to 4.
+3. **Type checks.** `pnpm typecheck` (`tsc --noEmit`, strict) passes. Swift builds with `SWIFT_STRICT_CONCURRENCY = complete` and zero warnings.
+4. **GitHub Actions.** `validate.yml` runs lint, typecheck, tests, and `pnpm validate` on every push and pull request. The two new workflows (`ingest-market.yml`, `watch-markets.yml`) are added. `ios-ci.yml` and `android-ci.yml` run unchanged.
+5. **Bedrock inference profiles.** Not applicable: this feature adds no LLM call. The existing extractor in `scripts/extract/claude.ts` is untouched.
+
+Required test fixtures:
+
+- `tests/fixtures/markets/de-2026.html`: the frozen 2026 German list page.
+- `docs/samples/2026-april-with-de/`: the real merged output (FR-037), copied into each app's test resources as the UK sample was.
+
+Required contract tests in `wax-wishlist-data`:
+
+- A v4 season's `releases.json`, with every `markets` key deleted, deep-equals the same season built with no extra market. This proves G2.
+- `stamp.ts` followed by removing all market lists restores the v3 files byte for byte (FR-024).
+
+---
+
+## 9. Rollout
+
+1. **Data repo, dormant.** Merge schemas, `markets.json`, `scripts/markets/`, the Germany adapter, and both workflows. No season carries markets data yet. Shipped clients see no change.
+2. **Fixture.** Run `ingest-market` with `--dry-run` against 2026 April and the 2026 German list. Record the row count, match share, and extras count in this document's appendix, set `minMatchShare` (OQ-2), and publish the sample (FR-037).
+3. **Apps.** Build iOS 1.5.0 and Android 1.5.0 against the sample. Ship both.
+4. **Go live.** When the 2027 April US list is published, run `ingest-market` for `de`. Old clients are unaffected whether or not step 3 has reached them.
+5. **Docs.** Copy the final contract into `docs/data-contract/markets.md` in both app repos, update `README.md` in the data repo, and update the website's "US and UK" copy.
+
+---
+
+## 10. Out of scope
+
+- Adapters for Australia, Italy, France, the Netherlands, Japan, or any market other than Germany.
+- Publishing `genre`, or any filter built on it.
+- Store finders, maps, opening times, or stock.
+- Per-market dates, per-market labels, or a second event calendar.
+- Any change to UK parsing, UK matching, `uk.json`, or `uk-overrides.json`.
+- A "global wishlist" across seasons.
+- Notifications of any kind.
+- Moving a UK exclusive out of `releases.json`.
+- Renaming `regions`, or removing it from any file.
+- iCloud, Google Drive, or account sync.
+
+---
+
+## 11. Open questions
+
+Resolve these before handing the document to Claude Code.
+
+- ⚠️ OPEN QUESTION OQ-1: **Where the German list lives each year.** The 2026 list is a post at `recordstoredaygermany.de/?p=14288`. The address of the 2027 list is unknown until it's posted. Until a stable entry point is confirmed, `discover` for `de` returns `null` and the first merge of each season is manual (`ingest-market` with a URL), as `ingest-uk` was before `watch-uk`.
+- ⚠️ OPEN QUESTION OQ-2: **Germany's `minMatchShare`.** Unmeasured. The UK value is 0.3 against a measured 74% overlap. Set it from the step 2 dry run.
+- ⚠️ OPEN QUESTION OQ-3: **Does Germany run a Black Friday list?** If not, November seasons never cover `de`, and German users get the FR-058 notice every fall. Confirm that this is the wanted behavior.
+- ⚠️ OPEN QUESTION OQ-4: **Ireland and Canada.** The UK organizers describe their event as covering the UK and Ireland, and `IE` maps to `us` today. Adding `IE` to market `uk` is a one-line registry change that only 1.5.0 clients would see. Canada's list source is unknown, so `CA` stays on `us`.
+- ⚠️ OPEN QUESTION OQ-5: **"Not RSD exclusive" rows.** FR-043 drops them. The alternative is to publish them with a new `category` value, which shipped clients would show with no category label. Confirm the drop.
+- ⚠️ OPEN QUESTION OQ-6: **Promotion of an extra.** When a later US or UK revision adds a title that was an extra, it moves into `releases.json` under the US id. If the two ids differ, a user who wishlisted the extra loses that entry. The slug scheme is the same on both sides, so the ids usually match. This PRD accepts the gap. The fix, a `formerIds` field that clients migrate from, is a follow-up.
+- ⚠️ OPEN QUESTION OQ-7: **Reuse of the German site's covers and descriptions.** The pipeline copies them into the public data repo, as it does for the UK site. Confirm the same posture applies.
