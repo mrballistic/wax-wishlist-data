@@ -41,10 +41,7 @@ export interface MarketAdapter {
   /** Share of rows that must match releases.json, or the list is another event's. */
   minMatchShare: number
   /** The list for this season, or why there is none to read. Throws when the source can't be reached. */
-  discover(
-    seasonId: string,
-    fetchImpl?: typeof fetch,
-  ): Promise<MarketListLink | MarketListMissing>
+  discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | MarketListMissing>
   /** Throws when the source doesn't look as expected. */
   parse(body: Buffer): Promise<ParsedMarketList>
 }

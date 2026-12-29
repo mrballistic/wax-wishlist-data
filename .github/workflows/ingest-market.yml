@@ -5,6 +5,10 @@ name: ingest-market
 # puts `markets` on every release and writes what only that market sells to
 # extras.json (see docs/markets.md). Leave the URL blank to re-merge the saved
 # list after editing releases/<season-id>/markets/<market>-overrides.json.
+#
+# The merge is committed before the slow part: a first April list needs about
+# 260 Discogs lookups and covers. Those stop at a time limit, and the daily
+# run in watch-uk.yml, or running this again, does what's left.
 
 on:
   workflow_dispatch:
@@ -35,7 +39,6 @@ concurrency:
 jobs:
   ingest-market:
     runs-on: ubuntu-latest
-    # A first April list means about 250 Discogs lookups and covers.
     timeout-minutes: 60
     permissions:
       contents: write
@@ -68,10 +71,6 @@ jobs:
           fi
 
       - name: Merge the market’s list
-        env:
-          DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
-          DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
-          METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
         run: |
           args=("$SEASON_ID" "$MARKET")
           if [ -n "$LIST_URL" ]; then args+=("$LIST_URL"); fi
@@ -81,24 +80,28 @@ jobs:
       - name: Validate JSON
         run: pnpm tsx scripts/validate.ts
 
-      - name: Commit updates
+      - name: Commit the merged list
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "releases/$SEASON_ID/" current.json seasons.json
-          if git diff --staged --quiet; then
-            echo "No changes."
-            exit 0
-          fi
-          git commit -m "chore: merge $MARKET list into $SEASON_ID"
-          for attempt in 1 2 3 4 5; do
-            if git push origin "HEAD:$BRANCH"; then
-              exit 0
-            fi
-            echo "Push rejected (attempt ${attempt}); rebasing onto latest $BRANCH..."
-            git pull --rebase origin "$BRANCH"
-          done
-          echo "Exhausted push retries." >&2
-          exit 1
+          bash scripts/commit-releases.sh "chore: merge $MARKET list into $SEASON_ID" "$BRANCH"
+
+      - name: Look up Discogs ids and covers
+        # The script stops itself; this is for a lookup that hangs. Either way
+        # what it found is on disk and gets committed.
+        timeout-minutes: 40
+        continue-on-error: true
+        env:
+          DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
+          DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
+          METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
+        run: pnpm tsx scripts/fill-markets.ts "$SEASON_ID" --minutes=30
+
+      - name: Validate JSON again
+        run: pnpm tsx scripts/validate.ts
+
+      - name: Commit ids and covers
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          bash scripts/commit-releases.sh "chore: ids and covers for $SEASON_ID extras" "$BRANCH"

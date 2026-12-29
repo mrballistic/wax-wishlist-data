@@ -1,19 +1,15 @@
 import { appendFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { writeArtCandidates } from './art/candidates.js'
-import { applyDiscogsOverrides, isPinned, loadDiscogsOverrides } from './discogs-overrides.js'
-import { enrichDiscogs } from './enrich-discogs.js'
-import { formatCoverageSummary, runArtCascade } from './fetch-art.js'
+import { applyDiscogsOverrides, loadDiscogsOverrides } from './discogs-overrides.js'
 import type { MarketAdapter, SkippedRow } from './markets/adapter.js'
 import { buildMarkets, writeMarkets } from './markets/apply.js'
-import { fillMarketCovers } from './markets/covers.js'
 import { fetchList } from './markets/fetch.js'
 import { loadMarketList } from './markets/files.js'
 import { adapterFor } from './markets/index.js'
 import { formatMarketReport, type MarketMergeResult, matchShare } from './markets/merge.js'
 import { droppedRows, MAX_DROPPED_SHARE } from './markets/revision.js'
-import { type MarketList, type RawRelease, type Release, toRawRelease } from './types.js'
+import type { MarketList } from './types.js'
 
 /** The list barely overlaps the season's: almost certainly another event's. */
 export class MarketListMismatchError extends Error {
@@ -28,12 +24,6 @@ export class MarketRevisionError extends Error {
 export interface IngestMarketDeps {
   adapter: (code: string) => MarketAdapter
   fetchList: (url: string) => Promise<{ body: Buffer; etag: string | null } | null>
-  discogs: (releases: Release[]) => Promise<Release[]>
-  covers: (
-    results: MarketMergeResult[],
-    opts: { repoRoot: string; seasonId: string; log: (line: string) => void },
-  ) => Promise<unknown>
-  art: (opts: { repoRoot: string; seasonId: string; releases: RawRelease[] }) => Promise<void>
   now: () => string
   log: (line: string) => void
 }
@@ -41,26 +31,6 @@ export interface IngestMarketDeps {
 const defaultDeps: IngestMarketDeps = {
   adapter: adapterFor,
   fetchList: (url) => fetchList(url),
-  discogs: enrichDiscogs,
-  covers: fillMarketCovers,
-  art: async ({ repoRoot, seasonId, releases }) => {
-    const summary = await runArtCascade(releases, {
-      artDir: resolve(repoRoot, 'releases', seasonId, 'art'),
-      manualArtDir: resolve(repoRoot, 'manual-art'),
-      discogsConsumerKey: process.env['DISCOGS_CONSUMER_KEY'],
-      discogsConsumerSecret: process.env['DISCOGS_CONSUMER_SECRET'],
-      metabrainzAccessToken: process.env['METABRAINZ_ACCESS_TOKEN'],
-      seasonId,
-    })
-    console.log(formatCoverageSummary(summary))
-    const outcome = await writeArtCandidates(
-      resolve(repoRoot, 'releases', seasonId),
-      summary.suggestions,
-    )
-    console.log(
-      `art-candidates.json: ${outcome} (${summary.suggestions.size} releases with suggestions)`,
-    )
-  },
   now: () => new Date().toISOString(),
   log: (line) => console.log(line),
 }
@@ -89,13 +59,12 @@ export interface IngestMarketOutcome {
   result: MarketMergeResult | null
 }
 
-const message = (err: unknown): string => (err instanceof Error ? err.message : JSON.stringify(err))
-
 /**
  * Merge an extra market's list into a published season: put `markets` on every
- * release, write what no core market sells to extras.json, look up Discogs ids
- * and covers for those, and stamp current.json. The season's US list must
- * already be published. Every other saved market is re-applied on the way.
+ * release, write what no core market sells to extras.json, and stamp
+ * current.json. The season's US list must already be published. Every other
+ * saved market is re-applied on the way. Fetches nothing but the list, so it
+ * takes seconds; scripts/fill-markets.ts then looks up Discogs ids and covers.
  */
 export async function ingestMarket(
   opts: IngestMarketOptions,
@@ -167,36 +136,11 @@ export async function ingestMarket(
   }
   if (opts.dryRun) return { kind: 'merged', result }
 
-  // Discogs only for extras without an id, with the hand fixes in
-  // discogs-overrides.json applied before and after, as ingest-uk does.
-  const overrides = await loadDiscogsOverrides(repoRoot, seasonId)
-  let extras = applyDiscogsOverrides(built.extras ?? [], overrides)
-  const needing = extras.filter((r) => r.discogsMasterId === null && !isPinned(r.id, overrides))
-  if (needing.length > 0) {
-    try {
-      const found = new Map((await d.discogs(needing)).map((r) => [r.id, r.discogsMasterId]))
-      extras = applyDiscogsOverrides(
-        extras.map((r) => ({
-          ...r,
-          discogsMasterId: r.discogsMasterId ?? found.get(r.id) ?? null,
-        })),
-        overrides,
-      )
-    } catch (err) {
-      d.log(`discogs lookup failed: ${message(err)}`)
-    }
-  }
+  const extras = applyDiscogsOverrides(
+    built.extras ?? [],
+    await loadDiscogsOverrides(repoRoot, seasonId),
+  )
   await writeMarkets(repoRoot, seasonId, { ...built, extras }, d.now)
-
-  // The list's own covers first, then the cascade for whatever is still
-  // missing. It gets the whole season, as in ingest-uk, because it rewrites
-  // art-candidates.json from what it's given. Neither replaces a file.
-  try {
-    await d.covers(built.results, { repoRoot, seasonId, log: d.log })
-    await d.art({ repoRoot, seasonId, releases: [...built.releases, ...extras].map(toRawRelease) })
-  } catch (err) {
-    d.log(`art failed: ${message(err)}`)
-  }
   return { kind: 'merged', result }
 }
 

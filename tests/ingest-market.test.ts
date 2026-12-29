@@ -1,7 +1,6 @@
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -11,9 +10,7 @@ import {
   MarketRevisionError,
 } from '../scripts/ingest-market.js'
 import type { MarketAdapter, ParsedMarketList } from '../scripts/markets/adapter.js'
-import { fillMarketCovers } from '../scripts/markets/covers.js'
 import { parseGermanList } from '../scripts/markets/de/parse.js'
-import type { MarketMergeResult } from '../scripts/markets/merge.js'
 import type { MarketRow, Release } from '../scripts/types.js'
 
 import { DATA_ROOT, REPO_ROOT } from './helpers/releases.js'
@@ -58,9 +55,6 @@ function deps(list: Partial<ParsedMarketList>, over: Partial<IngestMarketDeps> =
   return {
     adapter: vi.fn(() => adapter),
     fetchList: vi.fn(async () => ({ body: Buffer.from('<html>'), etag: '"e1"' })),
-    discogs: vi.fn(async (rs: Release[]) => rs.map((r) => ({ ...r, discogsMasterId: 777 }))),
-    covers: vi.fn(async () => []),
-    art: vi.fn(async () => {}),
     now: () => NOW,
     log: () => {},
     ...over,
@@ -75,7 +69,7 @@ const opts = (over = {}) => ({
 })
 
 describe('ingestMarket', () => {
-  it('stamps the core list, writes extras and the list, and enriches only the extras', async () => {
+  it('stamps the core list, writes extras and saves the list', async () => {
     const d = deps({ rows: rows(6, 2), skipped: [{ row: 'X', reason: 'no' }] })
     const { kind, result } = await ingestMarket(opts(), d)
 
@@ -85,12 +79,8 @@ describe('ingestMarket', () => {
     expect(after.filter((r) => r.markets?.includes('de'))).toHaveLength(6)
     const extras: Release[] = await read(dir('extras.json'))
     expect(extras.map((r) => [r.id, r.discogsMasterId, r.markets])).toEqual([
-      ['kapelle0-lied0', 777, ['de']],
-      ['kapelle1-lied1', 777, ['de']],
-    ])
-    expect(vi.mocked(d.discogs).mock.calls[0]?.[0].map((r: Release) => r.id)).toEqual([
-      'kapelle0-lied0',
-      'kapelle1-lied1',
+      ['kapelle0-lied0', null, ['de']],
+      ['kapelle1-lied1', null, ['de']],
     ])
     expect(await read(dir('markets', 'de.json'))).toMatchObject({
       market: 'de',
@@ -99,15 +89,6 @@ describe('ingestMarket', () => {
       fetchedAt: NOW,
       ids: { 'kapelle0-lied0-lp': 'kapelle0-lied0' },
     })
-    // The list's covers come before the cascade, which sees the whole season.
-    expect(vi.mocked(d.covers).mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(d.art).mock.invocationCallOrder[0] ?? 0,
-    )
-    expect(d.art).toHaveBeenCalledWith(
-      expect.objectContaining({
-        releases: expect.objectContaining({ length: releases.length + 2 }),
-      }),
-    )
   })
 
   it('writes nothing on a dry run, and uses a list it is handed without fetching', async () => {
@@ -116,11 +97,16 @@ describe('ingestMarket', () => {
     const { result } = await ingestMarket(opts({ dryRun: true, body: Buffer.from('x') }), d)
     expect(result?.extras).toHaveLength(2)
     expect(await snapshot(repo)).toEqual(before)
-    for (const f of [d.fetchList, d.discogs, d.covers, d.art]) expect(f).not.toHaveBeenCalled()
+    expect(d.fetchList).not.toHaveBeenCalled()
   })
 
   it('re-merges the saved list without a URL, applying overrides and keeping Discogs ids', async () => {
     await ingestMarket(opts(), deps({ rows: rows(6, 2) }))
+    const found = (await read(dir('extras.json'))).map((r: Release) => ({
+      ...r,
+      discogsMasterId: 777,
+    }))
+    await writeFile(dir('extras.json'), JSON.stringify(found))
     await writeFile(
       dir('markets', 'de-overrides.json'),
       JSON.stringify({ skip: ['kapelle1-lied1-lp'] }),
@@ -128,7 +114,6 @@ describe('ingestMarket', () => {
     const d = deps({})
     await ingestMarket(opts({ listUrl: undefined }), d)
     expect(d.fetchList).not.toHaveBeenCalled()
-    expect(d.discogs).not.toHaveBeenCalled()
     const extras: Release[] = await read(dir('extras.json'))
     expect(extras.map((r) => [r.id, r.discogsMasterId])).toEqual([['kapelle0-lied0', 777]])
   })
@@ -136,26 +121,11 @@ describe('ingestMarket', () => {
   it('applies discogs-overrides.json to extras', async () => {
     await writeFile(
       dir('discogs-overrides.json'),
-      JSON.stringify({ pin: { 'kapelle0-lied0': 5 }, reject: { 'kapelle1-lied1': [777] } }),
+      JSON.stringify({ pin: { 'kapelle0-lied0': 5 }, reject: {} }),
     )
-    const d = deps({ rows: rows(6, 2) })
-    await ingestMarket(opts(), d)
-    expect(vi.mocked(d.discogs).mock.calls[0]?.[0].map((r: Release) => r.id)).toEqual([
-      'kapelle1-lied1',
-    ])
+    await ingestMarket(opts(), deps({ rows: rows(6, 2) }))
     const extras: Release[] = await read(dir('extras.json'))
     expect(extras.map((r) => r.discogsMasterId)).toEqual([5, null])
-  })
-
-  it('still publishes when Discogs or the art step fails', async () => {
-    const fail = async (): Promise<never> => {
-      throw new Error('down')
-    }
-    const log = vi.fn()
-    await ingestMarket(opts(), deps({ rows: rows(6, 1) }, { discogs: fail, art: fail, log }))
-    expect(await read(dir('extras.json'))).toHaveLength(1)
-    expect(log).toHaveBeenCalledWith('discogs lookup failed: down')
-    expect(log).toHaveBeenCalledWith('art failed: down')
   })
 
   it('stops when only the rows matter and they are the same', async () => {
@@ -236,64 +206,5 @@ describe('ingestMarket', () => {
     await expect(ingestMarket(opts(), deps({}, { fetchList: async () => null }))).rejects.toThrow(
       /HTTP 404/,
     )
-  })
-})
-
-describe('fillMarketCovers', () => {
-  const result = (ids: Record<string, string>): MarketMergeResult => ({
-    market: 'de',
-    rows: 1,
-    matches: [],
-    uncertain: [],
-    nearMisses: [],
-    skipped: [],
-    staleOverrides: [],
-    movedOverrides: [],
-    extras: Object.entries(ids).map(([id, coverUrl]) => ({
-      key: id,
-      id,
-      isNew: true,
-      row: { artist: 'A', title: 'T', label: '', format: 'LP', ...(coverUrl ? { coverUrl } : {}) },
-    })),
-  })
-
-  it('normalizes each cover into an empty slot, never replaces art, and survives a bad one', async () => {
-    const png = await sharp({
-      create: { width: 1200, height: 1200, channels: 3, background: '#a00' },
-    })
-      .png()
-      .toBuffer()
-    await mkdir(dir('art'), { recursive: true })
-    await writeFile(dir('art', 'kept.jpg'), 'mine')
-    const fetchImpl = vi.fn(async (input: unknown) =>
-      String(input).includes('gone')
-        ? new Response(null, { status: 404 })
-        : new Response(String(input).includes('junk') ? 'nope' : new Uint8Array(png)),
-    )
-    const log = vi.fn()
-    const filled = await fillMarketCovers(
-      [
-        result({
-          kept: 'https://x.test/kept.png',
-          fresh: 'https://x.test/fresh.png',
-          gone: 'https://x.test/gone.png',
-          junk: 'https://x.test/junk.png',
-          none: '',
-        }),
-      ],
-      {
-        repoRoot: repo,
-        seasonId: SEASON,
-        fetchImpl: fetchImpl as unknown as typeof fetch,
-        log,
-        delayMs: 0,
-      },
-    )
-    expect(filled).toEqual(['fresh'])
-    expect(await readFile(dir('art', 'kept.jpg'), 'utf8')).toBe('mine')
-    expect((await sharp(dir('art', 'fresh.jpg')).metadata()).width).toBe(800)
-    await expect(stat(dir('art', 'junk.jpg'))).rejects.toThrow()
-    expect(log).toHaveBeenCalledWith('cover for gone failed: HTTP 404')
-    expect(log).toHaveBeenLastCalledWith('market covers: 1 of 3 filled')
   })
 })

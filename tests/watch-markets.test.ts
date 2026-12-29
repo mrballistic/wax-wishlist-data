@@ -122,7 +122,9 @@ describe('runWatchMarkets', () => {
       return out
     }
     expect(await run({ today: () => '2026-04-19' })).toEqual(['no-season'])
-    expect(await run({ adapters: [adapter('de', async () => ({ missing: 'no table' }))] })).toEqual(['not-listed'])
+    expect(await run({ adapters: [adapter('de', async () => ({ missing: 'no table' }))] })).toEqual(
+      ['not-listed'],
+    )
     const mismatch = async (): Promise<never> => {
       throw new MarketListMismatchError('7%')
     }
@@ -173,7 +175,9 @@ describe('runWatchMarkets', () => {
     it('says nothing about a list that is only ever merged by hand', async () => {
       await save()
       const manual = {
-        adapters: [adapter('de', async () => ({ missing: 'dated address', manual: true as const }))],
+        adapters: [
+          adapter('de', async () => ({ missing: 'dated address', manual: true as const })),
+        ],
         today: () => '2026-04-10',
       }
       const { out, d } = await run(manual)

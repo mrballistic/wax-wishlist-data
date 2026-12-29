@@ -116,14 +116,20 @@ made-up row.
   pnpm tsx scripts/ingest-market.ts <season-id> <market> <list-url> --from=<saved copy> --dry-run
   ```
 
+  A new version of a saved list that drops more than 15% of its rows is refused.
+  If the source really removed them, add `--allow-removals` (`allow-removals` in
+  the workflow).
+
   `--from` reads the list from a file and fetches nothing. The report lists
   matches to check, and **possible missed matches**: extras that look like a
   release nothing on the list matched. Read those first. In both 2026 lists
   every error found by eye was in that section.
 
-- Extras get a Discogs id and a cover when they are ingested: the list's own
-  cover first, then the usual cascade. The daily refresh doesn't look for
-  what's still missing; re-run `ingest-market` with no URL to try again.
+- `scripts/fill-markets.ts [<season-id>] [--minutes=<limit>]`: looks up extras'
+  missing Discogs ids and covers (the list's own cover first). The merge doesn't:
+  run this after it by hand. The workflows commit the merged list first, then run
+  this for up to 30 minutes and commit again. What's left waits for the next
+  daily run.
 - `scripts/watch-markets.ts` / `watch-markets` (daily, 15:30 UTC, after
   `watch-uk`): merges each market's list for the upcoming season when it's new
   or revised.

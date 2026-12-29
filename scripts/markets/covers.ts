@@ -29,6 +29,8 @@ export async function fillMarketCovers(
     fetchImpl?: typeof fetch
     log?: (line: string) => void
     delayMs?: number
+    /** Checked before each download: true stops there. */
+    timeUp?: () => boolean
   },
 ): Promise<string[]> {
   const log = opts.log ?? ((line: string) => console.log(line))
@@ -43,6 +45,7 @@ export async function fillMarketCovers(
   for (const [id, url] of urls) {
     const dest = resolve(artDir, `${id}.jpg`)
     if (await exists(dest)) continue
+    if (opts.timeUp?.()) break
     if (tried++ > 0) await new Promise((r) => setTimeout(r, opts.delayMs ?? DELAY_MS))
     try {
       const image = await fetchList(url, opts.fetchImpl)

@@ -262,7 +262,11 @@ export function mergeMarkets(
     for (const key of open) {
       claim(
         key,
-        freeId(recordSlug(rowOf(key)), market, (id) => coreIds.has(id) || extras.has(id) || reserved.has(id)),
+        freeId(
+          recordSlug(rowOf(key)),
+          market,
+          (id) => coreIds.has(id) || extras.has(id) || reserved.has(id),
+        ),
       )
     }
 
