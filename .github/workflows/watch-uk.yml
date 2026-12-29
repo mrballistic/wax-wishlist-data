@@ -5,6 +5,19 @@ name: watch-uk
 # revised (scripts/watch-uk.ts). Waits quietly for the US list, for the UK
 # page to link a PDF, and while it still links last year's. A failure opens
 # one issue per season, closed by the next clean run.
+#
+# Then, in a second job, the same for other countries' lists
+# (scripts/watch-markets.ts). Why that isn't a workflow of its own:
+# - Everything that rewrites releases/<season>/ shares the refresh-art group. A
+#   group holds one running and one waiting run, and a newer arrival cancels
+#   the waiting one. Scheduled runs start hours late and bunch up, so a third
+#   schedule in the group could cancel a waiting UK or refresh run. With two
+#   (this and refresh-art), one can run while the other waits.
+# - Its rows should match UK exclusives too, so it has to come after the UK
+#   list, however late that runs.
+# The second job starts whether or not the UK job worked, and can't fail this
+# run. It is a separate job so that it has its own time limit, and starts from
+# main with whatever the UK job pushed.
 
 on:
   schedule:
@@ -28,6 +41,10 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The branch as it is now, not as it was when this run was triggered:
+          # a run can wait hours for others that commit to the same files.
+          ref: ${{ github.ref }}
 
       - name: Enable corepack
         run: corepack enable
@@ -80,3 +97,99 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/watch-uk.yml/enable"
+
+  markets:
+    needs: watch
+    # Set the repository variable WATCH_MARKETS to "off" to stop this job and
+    # leave the UK one running (docs/FEATURE_PRD_markets.md, "How to stop it").
+    if: ${{ !cancelled() && vars.WATCH_MARKETS != 'off' }}
+    # Nothing in here may turn the UK run red; the steps below open an issue.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The branch as it is now, not as it was when this run was triggered:
+          # a run can wait hours for others that commit to the same files.
+          ref: ${{ github.ref }}
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # One market's failure must not hold back another's list: commit what was
+      # merged, then fail the job in the last step. The merge is committed
+      # before the slow lookups, so a timeout can't lose it.
+      - name: Watch the market lists
+        id: lists
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm tsx scripts/watch-markets.ts
+
+      - name: Validate JSON
+        run: pnpm tsx scripts/validate.ts
+
+      - name: Commit the merged lists
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          bash scripts/commit-releases.sh "chore: merge market lists into $(jq -r .id current.json)" "$BRANCH"
+
+      - name: Look up Discogs ids and covers
+        # The script stops itself; this is for a lookup that hangs. Either way
+        # what it found is on disk and gets committed.
+        timeout-minutes: 40
+        continue-on-error: true
+        env:
+          DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
+          DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
+          METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
+        run: pnpm tsx scripts/fill-markets.ts --minutes=30
+
+      - name: Validate JSON again
+        run: pnpm tsx scripts/validate.ts
+
+      - name: Commit ids and covers
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          bash scripts/commit-releases.sh "chore: ids and covers for $(jq -r .id current.json) extras" "$BRANCH"
+
+      # watch-markets.ts opens an issue for a list it can't merge. This is for
+      # everything else (install, a crash, validate, push, timeout), which
+      # would otherwise go unseen, because the job can't turn the run red.
+      - name: Open or close the issue for this job
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # The watcher sets `checked` when it got through every market.
+          STATUS: ${{ job.status == 'success' && steps.lists.outputs.checked != 'true' && 'failure' || job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="watch-markets: the job failed"
+          open="$(gh issue list --state open --limit 500 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [ "$STATUS" != "success" ] && [ -z "$open" ]; then
+            gh issue create --title "$title" --body "The markets job of watch-uk ended as $STATUS: $RUN_URL. Data it hadn't committed is unchanged. It runs again tomorrow; this issue closes itself after the next clean run."
+          elif [ "$STATUS" = "success" ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "Clean run: $RUN_URL"
+          fi
+
+      - name: Report a failed market
+        if: steps.lists.outcome == 'failure'
+        run: |
+          echo "A market list failed; see the Watch step and its issue." >&2
+          exit 1

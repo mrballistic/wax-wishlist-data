@@ -1,0 +1,50 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { REPO_ROOT } from './helpers/releases.js'
+
+const DIR = join(REPO_ROOT, '.github/workflows')
+const workflows = readdirSync(DIR).map((name) => ({
+  name,
+  text: readFileSync(join(DIR, name), 'utf8'),
+}))
+const jobs = (text: string): string[] => (text.split(/^jobs:\n/m)[1] ?? '').split(/^ {2}(?=\w)/m)
+
+describe('workflows that commit data', () => {
+  // A group holds one running and one waiting run, and a third cancels the
+  // waiting one. With two schedules, a third can only be tomorrow's.
+  it('has at most two scheduled workflows in a concurrency group', () => {
+    const scheduled = new Map<string, string[]>()
+    for (const { name, text } of workflows) {
+      const group = /^ {2}group: (\S+)$/m.exec(text)?.[1]
+      if (!group || !/^ {2}schedule:$/m.test(text)) continue
+      scheduled.set(group, [...(scheduled.get(group) ?? []), name])
+    }
+    expect(scheduled.get('refresh-art')).toEqual(['refresh-art.yml', 'watch-uk.yml'])
+    for (const names of scheduled.values()) expect(names.length).toBeLessThanOrEqual(2)
+  })
+
+  it('starts every job that can push from the tip of its branch', () => {
+    const pushing = workflows.flatMap(({ name, text }) =>
+      jobs(text)
+        .filter((job) => job.includes('contents: write'))
+        .map((job) => ({ name, job })),
+    )
+    expect(pushing.length).toBeGreaterThanOrEqual(9)
+    for (const { name, job } of pushing) {
+      expect(job, name).toMatch(
+        /actions\/checkout@v\d+\n(?: +#.*\n)* +with:\n(?: +#.*\n)* +ref: \$\{\{ github\.ref \}\}\n/,
+      )
+    }
+  })
+
+  it('runs the markets job after the UK job, whatever became of it, and can’t fail the run', () => {
+    const text = workflows.find((w) => w.name === 'watch-uk.yml')?.text ?? ''
+    const markets = jobs(text).find((job) => job.startsWith('markets:')) ?? ''
+    expect(markets).toMatch(/^ {4}needs: watch$/m)
+    expect(markets).toMatch(/^ {4}if: \$\{\{ !cancelled\(\) && vars\.WATCH_MARKETS != 'off' \}\}$/m)
+    expect(markets).toMatch(/^ {4}continue-on-error: true$/m)
+  })
+})

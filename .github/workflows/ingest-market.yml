@@ -49,6 +49,10 @@ jobs:
       ALLOW_REMOVALS: ${{ inputs.allow-removals }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The branch as it is now, not as it was when this run was triggered:
+          # a run can wait hours for others that commit to the same files.
+          ref: ${{ github.ref }}
 
       - name: Enable corepack
         run: corepack enable

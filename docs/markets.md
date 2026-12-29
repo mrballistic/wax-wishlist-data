@@ -130,13 +130,16 @@ made-up row.
   run this after it by hand. The workflows commit the merged list first, then run
   this for up to 30 minutes and commit again. What's left waits for the next
   daily run.
-- `scripts/watch-markets.ts` / `watch-markets` (daily, 15:30 UTC, after
-  `watch-uk`): merges each market's list for the upcoming season when it's new
-  or revised.
+- `scripts/watch-markets.ts`, the `markets` job of `watch-uk.yml` (daily, after
+  the UK job): merges each market's list for the upcoming season when it's new
+  or revised. It opens one issue per market when a list can't be read, drops
+  more than 15% of its rows, disappears, or is still missing 30 days before the
+  event, and keeps what is saved. A failure doesn't affect the UK job. The
+  repository variable `WATCH_MARKETS=off` stops it.
 
-`watch-markets` starts running as soon as it is on `main`, and will merge
-Germany's April 2027 list by itself. What happens, step by step, and how to
-stop it: [PRD section 9](FEATURE_PRD_markets.md#9-rollout).
+The job starts running as soon as it is on `main` (if `watch-uk` is enabled),
+and will merge Germany's April 2027 list by itself. What happens, step by step,
+and how to stop it: [PRD section 9](FEATURE_PRD_markets.md#9-rollout).
 
 ## Adding a market
 

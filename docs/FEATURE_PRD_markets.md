@@ -107,7 +107,11 @@ Terms used below:
 - **FR-031.** Every step that rewrites `releases.json` (`ingest.ts`, the `watch-rsd` publish, `ingest-uk.ts`, and the daily refresh) shall re-apply every saved `markets/<code>.json` afterward, in alphabetical order of market code, so a US or UK revision never drops markets data.
 - **FR-032.** The gate, the site repair, and the recordstoreday.com daily refresh shall never read or write `extras.json` rows, as they already skip UK exclusives.
 - **FR-033.** `.github/workflows/ingest-market.yml` shall expose `workflow_dispatch` inputs `season-id`, `market`, `listUrl` (optional), and `allow-removals` (off by default, FR-027), and shall share the `refresh-art` concurrency group.
-- **FR-034.** `scripts/watch-markets.ts` and `.github/workflows/watch-markets.yml` shall run daily at 15:30 UTC, after `watch-uk`. For the upcoming season and each adapter, the watcher calls `discover`, and merges when the list URL or ETag differs from the saved `markets/<code>.json`.
+- **FR-034.** `scripts/watch-markets.ts` shall run daily as the `markets` job of `.github/workflows/watch-uk.yml` (15:00 UTC), after the UK job and whether or not that worked. For the upcoming season and each adapter, the watcher calls `discover`, and merges when the list URL, ETag or rows differ from the saved `markets/<code>.json`.
+  - It is not a workflow of its own: a third schedule in the `refresh-art` concurrency group could cancel a waiting UK or refresh run.
+  - Its failure shall not stop or fail the UK job or the run. A failure the watcher can't report itself (install, validate, push, timeout) opens one issue, `watch-markets: the job failed`, which the next clean run closes.
+  - The repository variable `WATCH_MARKETS`, set to `off`, stops this job alone.
+  - Every job that commits data shall check out the tip of its branch, not the commit it was triggered at.
 - **FR-035.** `watch-markets` shall exit quietly when the season's US list isn't published, when `discover` finds no list, or on `MarketListMismatchError`.
   - The last two are failures once a list has been merged for the season, and from 30 days before the event: a block page, a redesign or a moved address looks the same as a list that isn't up yet. A season `discover` never looks for (`manual`) is always quiet.
   - A failure shall change no saved data and shall open one issue per season and market, titled `watch-markets: could not merge the <code> list for <season>`. No second one opens while it is open, and the next clean run closes it.
@@ -383,7 +387,7 @@ Each repo's existing CI must stay green. Nothing below is new tooling.
 1. **Linting.** `pnpm lint` passes with zero errors in `wax-wishlist-data`. SwiftLint passes with zero warnings in `wax-wishlist-ios`. `android-ci.yml`'s lint step passes in `wax-wishlist-android`.
 2. **Tests and coverage.** 100% of tests pass in all three repos. New pipeline modules under `scripts/markets/` reach at least 80% line coverage (`pnpm test --coverage`). New business logic on iOS (effective markets, coverage, active market, badge text) reaches 80% under Swift Testing. Android adds unit tests for the same four rules plus `MigrationTest` 3 to 4.
 3. **Type checks.** `pnpm typecheck` (`tsc --noEmit`, strict) passes. Swift builds with `SWIFT_STRICT_CONCURRENCY = complete` and zero warnings.
-4. **GitHub Actions.** `validate.yml` runs lint, typecheck, tests, and `pnpm validate` on every push and pull request. The two new workflows (`ingest-market.yml`, `watch-markets.yml`) are added. `ios-ci.yml` and `android-ci.yml` run unchanged.
+4. **GitHub Actions.** `validate.yml` runs lint, typecheck, tests, and `pnpm validate` on every push and pull request. The new workflow `ingest-market.yml` and the `markets` job in `watch-uk.yml` are added. `tests/workflows.test.ts` checks how they are arranged. `ios-ci.yml` and `android-ci.yml` run unchanged.
 5. **Bedrock inference profiles.** Not applicable: this feature adds no LLM call. The existing extractor in `scripts/extract/claude.ts` is untouched.
 
 Required test fixtures:
@@ -400,7 +404,7 @@ Required contract tests in `wax-wishlist-data`:
 
 ## 9. Rollout
 
-1. **Data repo, dormant.** Merge schemas, `markets.json`, `scripts/markets/`, the Germany adapter, and both workflows. No season carries markets data yet. Shipped clients see no change.
+1. **Data repo, dormant.** Merge schemas, `markets.json`, `scripts/markets/`, the Germany adapter, the `ingest-market` workflow, and the `markets` job in `watch-uk`. No season carries markets data yet. Shipped clients see no change.
 2. **Fixture.** Run `ingest-market` with `--dry-run` against 2026 April and the 2026 German list. Record the row count, match share, and extras count in this document's appendix, set `minMatchShare` (OQ-2), and publish the sample (FR-037).
 3. **Apps.** Build iOS 1.5.0 and Android 1.5.0 against the sample. Ship both.
 4. **Go live.** The watcher does this for April (below). For Black Friday, run `ingest-market` for `de` with the post's URL. Old clients are unaffected whether or not step 3 has reached them.
@@ -408,19 +412,26 @@ Required contract tests in `wax-wishlist-data`:
 
 ### What happens on its own once this is on `main`
 
-1. `watch-markets` runs every day at 15:30 UTC. While `current.json` points at a past season it does nothing.
+1. The `markets` job runs every day after the UK job of `watch-uk` (15:00 UTC, often hours later). While `current.json` points at a past season it merges nothing. **If `watch-uk` is disabled, nothing here runs:** check with `gh workflow view watch-uk.yml`.
 2. The April 2027 US list is published, by `watch-rsd` or by the `ingest` workflow. `current.json` now points at `2027-april`.
-3. From then on, each daily run asks recordstoredaygermany.de for `/exklusive-releases/releases-zum-rsd-2027/`, once. If the page is missing or has no table, it waits for the next day. If the list matches under 30% of the season, it takes it for another year's and waits. If the site is down, or the list has under 50 rows or new columns, it opens an issue, changes nothing, and tries again the next day.
-4. On the first run that finds a good list, **with nobody approving it**, it merges the list, looks up Discogs ids and covers for the extras (about 260 in 2026), validates, and pushes to `main`. That commit adds `markets` to every release, `extras.json`, `markets/de.json` and the covers, and updates `seasons.json` and `current.json`.
+3. From then on, each daily run asks recordstoredaygermany.de for `/exklusive-releases/releases-zum-rsd-2027/`, once.
+   - If the page is missing or has no table, or the list matches under 30% of the season (another year's), it waits for the next day. From 30 days before the event it opens an issue as well.
+   - If the site is down, or the list has under 50 rows or new columns, it opens an issue, changes nothing, and tries again the next day.
+4. On the first run that finds a good list, **with nobody approving it**, it merges the list, validates, and pushes to `main`. That commit adds `markets` to every release, `extras.json` and `markets/de.json`, and updates `seasons.json` and `current.json`. The same job then looks up Discogs ids and covers for the extras (about 260 in 2026) for up to 30 minutes and pushes those in a second commit. Later runs do what is left.
 5. Shipped apps see a newer `contentUpdatedAt`, fetch `releases.json` again, and show the same list as before. 1.5 apps show the German list.
-6. It keeps checking every day through the event and merges again when a row changes. US, UK and daily-refresh runs keep the German data in place.
+6. It keeps checking every day through the event and merges again when a row changes. A corrected format keeps the extra's id. US, UK and daily-refresh runs keep the German data in place.
+   - If the list drops more than 15% of the saved rows, or the page or its table disappears, it keeps the saved data and opens an issue. To accept a real cut, run `ingest-market` with `allow-removals`.
+   - There is one open issue per problem, not one a day. It closes itself on the next clean run.
+7. Until 30 days after the event, the job keeps looking for ids and covers that are still missing.
 
 Black Friday lists are never merged on their own.
 
 ### How to stop it
 
-- **Before it merges:** once the workflow is on `main`, and not while a run is in progress, run `gh workflow disable watch-markets.yml`. Nothing German is then published until someone runs `ingest-market`. To resume: `gh workflow enable watch-markets.yml`.
-- **After it has merged:** disable the watcher first, or it merges the list again. Then delete `releases/2027-april/markets/` in a commit, and run the `refresh-art` workflow for `2027-april`. It removes `extras.json` and every `markets` field, which puts the season back as it was. `validate` fails on the commit in between; the refresh fixes that. The covers stay in `art/`, unused.
+Stopping only the German job leaves US and UK work running. Don't disable `watch-uk` for this: that stops the UK list too, and a run in progress or waiting turns it back on.
+
+- **Before it merges:** once this is on `main`, run `gh variable set WATCH_MARKETS --body off`. A `watch-uk` run already in progress or waiting may still merge, so check with `gh run list --workflow watch-uk.yml`, and let it finish or cancel it. Nothing German is then published until someone runs `ingest-market`. To resume: `gh variable delete WATCH_MARKETS`.
+- **After it has merged:** set the variable first, and wait until no `watch-uk` or `ingest-market` run is in progress or waiting, or the list is merged again. Then delete `releases/2027-april/markets/` in a commit, and run the `refresh-art` workflow for `2027-april`. It removes `extras.json` and every `markets` field, which puts the season back as it was. `validate` fails on the commit in between; the refresh fixes that. The covers stay in `art/`, unused.
 
 ---
 

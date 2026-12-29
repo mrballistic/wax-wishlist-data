@@ -344,14 +344,18 @@ Full details, including how to add a country: [`docs/markets.md`](docs/markets.m
 - Every release gets `markets`, e.g. `["us","uk","de"]`. What no US or UK store
   sells goes in `releases/<season-id>/extras.json`, which only apps from 1.5
   fetch. `regions` is unchanged.
-- **Watcher** (`watch-markets.yml`, daily 15:30 UTC): merges each country's list
-  for the upcoming season when it's new or revised. Failures open one
-  `watch-markets: could not merge the <code> list for <season-id>` issue.
+- **Watcher** (the `markets` job of `watch-uk.yml`, daily after the UK job):
+  merges each country's list for the upcoming season when it's new or revised,
+  then looks up ids and covers. Failures don't affect the UK job. They open one
+  `watch-markets: could not merge the <code> list for <season-id>` issue, or
+  `watch-markets: the job failed`. The repository variable `WATCH_MARKETS=off`
+  stops it.
 - **Manual:** the `ingest-market` workflow, or
 
   ```sh
   pnpm tsx scripts/ingest-market.ts <season-id> <market> <list-url> [--dry-run]
   pnpm tsx scripts/ingest-market.ts <season-id> <market>     # re-merge after editing overrides
+  pnpm tsx scripts/fill-markets.ts <season-id>               # then ids and covers
   ```
 
 **Status (2026-12-29):** dormant. No season has an extra market merged.
@@ -376,7 +380,7 @@ Full details, including how to add a country: [`docs/markets.md`](docs/markets.m
    is the manual override).
 4. Once the US list is published, **watch-uk** merges the UK list when
    recordstoreday.co.uk links it (see [UK list and regions](#uk-list-and-regions)).
-   **watch-markets** does the same for other countries' lists.
+   Its second job does the same for other countries' lists.
 5. The apps poll `current.json`: a change in `id` prompts a download, a newer
    `contentUpdatedAt` refetches the season's releases, and a change in
    `status` updates silently.
@@ -408,17 +412,16 @@ Full details, including how to add a country: [`docs/markets.md`](docs/markets.m
   overwritten. See [Album art](#album-art).
 - **watch-uk.yml** — daily cron (15:00 UTC) plus manual dispatch. Merges the
   upcoming season's recordstoreday.co.uk list when it's new or revised and
-  commits to `main`; see [UK list and regions](#uk-list-and-regions).
-  Currently disabled (see the status note there).
+  commits to `main`; see [UK list and regions](#uk-list-and-regions). A second
+  job then does [other countries' lists](#other-countries-lists-markets).
+  Currently disabled (see the status note there), which stops both.
 - **ingest-uk.yml** — manual dispatch only. Inputs: `season-id` and an
   optional `pdfUrl` (blank re-merges the saved `uk.json`). Merges, validates
   and commits to the branch it was run from.
-- **watch-markets.yml** — daily cron (15:30 UTC) plus manual dispatch. Merges
-  other countries' lists for the upcoming season and commits to `main`; see
-  [Other countries' lists](#other-countries-lists-markets).
-- **ingest-market.yml** — manual dispatch only. Inputs: `season-id`, `market`
-  and an optional `listUrl` (blank re-merges the saved list). Merges, validates
-  and commits to the branch it was run from.
+- **ingest-market.yml** — manual dispatch only. Inputs: `season-id`, `market`,
+  an optional `listUrl` (blank re-merges the saved list) and `allow-removals`
+  (accept a list that drops over 15% of the saved rows). Merges, validates and
+  commits to the branch it was run from, then does the same for ids and covers.
 
 `artFilename` is always `<id>.jpg`: it names the release's art slot, not a
 promise the file exists. `pnpm validate` prints per-season art coverage.

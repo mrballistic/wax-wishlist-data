@@ -191,6 +191,10 @@ async function main(): Promise<void> {
       ? outcome.markets.flatMap((m) => (m.kind === 'failed' ? [m] : []))
       : []
   for (const f of failed) console.error(f.error)
+  // Failures are reported by now. Without this line the workflow knows the
+  // watcher itself broke.
+  const output = process.env['GITHUB_OUTPUT']
+  if (output) await appendFile(output, 'checked=true\n')
   if (failed.length > 0) process.exitCode = 1
 }
 
