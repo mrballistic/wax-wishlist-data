@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Privacy Policy – Wax Wishlist
 
-_Last updated: October 9, 2026_
+_Last updated: December 28, 2026_
 
 **Wax Wishlist collects nothing. Your wishlist, rankings and in-store results stay on your device.**
 
@@ -66,7 +66,7 @@ We may update this policy from time to time. Any changes will be posted on this 
 
 ## 8. The Wax Wishlist website
 
-This policy covers the App. The Wax Wishlist website ([mrballistic.com/wax-wishlist](https://mrballistic.com/wax-wishlist/)) is separate: if you accept analytics cookies there, it uses Google Analytics to count visits and see which pages people read. If you decline, Google’s code isn’t loaded at all and no analytics cookies are set. You can change your choice at any time with “Cookie settings” at the bottom of each page. Nothing from the App is ever sent to the website.
+This policy covers the App. The Wax Wishlist website ([waxwishlist.com](https://waxwishlist.com/)) is separate: if you accept analytics cookies there, it uses Google Analytics to count visits and see which pages people read. If you decline, Google’s code isn’t loaded at all and no analytics cookies are set. You can change your choice at any time with “Cookie settings” at the bottom of each page. Nothing from the App is ever sent to the website.
 
 ## 9. Contact
 
