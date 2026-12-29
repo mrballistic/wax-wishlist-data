@@ -371,7 +371,8 @@ published data. A real merged sample for app testing is in
 - **auto-status.yml** — daily cron. Recomputes every season's status from
   its date. Each run re-enables itself through the Actions API, which resets
   GitHub's 60-day inactivity timer for scheduled workflows.
-- **refresh-art.yml** — daily cron (14:00 UTC) for the upcoming season,
+- **refresh-art.yml** — daily cron (14:00 UTC) for the current season, until
+  30 days after its date (recordstoreday.com adds UPCs only after the event),
   plus manual dispatch for any season. Re-runs the art cascade, filling only
   empty art slots, and rewrites `art-candidates.json`. Existing files
   (including ones committed by `wax-wishlist-art-admin`) are never
@@ -518,7 +519,7 @@ shape. The apps never read it; `wax-wishlist-art-admin` does.
 ### Daily refresh
 
 `refresh-art.yml` runs daily at 14:00 UTC (after `watch-rsd`) for the season
-in `current.json` while its date is today or later. It runs
+in `current.json` until 30 days after its date. It runs
 `scripts/refresh-season.ts`, which fills empty release data from
 recordstoreday.com and Discogs (applying `discogs-overrides.json`), fills
 UK exclusives that still lack data from recordstoreday.co.uk (see

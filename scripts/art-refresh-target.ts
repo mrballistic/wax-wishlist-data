@@ -3,9 +3,18 @@ import { resolve } from 'node:path'
 
 import { CurrentSeasonSchema } from './types.js'
 
-/** The season id to refresh art for, or null once its date has passed. */
+/**
+ * How long to keep refreshing after the event. recordstoreday.com leaves the
+ * UPC cell empty until the day has passed, so stopping on the day misses every
+ * barcode (2026-november shipped with none).
+ */
+const DAYS_AFTER_EVENT = 30
+
+/** The season id to refresh, or null once its date is more than 30 days past. */
 export function refreshTarget(current: { id: string; date: string }, today: string): string | null {
-  return current.date >= today ? current.id : null
+  const last = new Date(`${current.date}T00:00:00Z`)
+  last.setUTCDate(last.getUTCDate() + DAYS_AFTER_EVENT)
+  return last.toISOString().slice(0, 10) >= today ? current.id : null
 }
 
 async function main(): Promise<void> {

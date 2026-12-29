@@ -5,7 +5,8 @@ name: refresh-art
 # releases/<season-id>/art/ (from earlier runs or wax-wishlist-art-admin)
 # are kept, so this is safe to run as often as you like — e.g. weekly
 # between a list drop and the event, as Discogs/MusicBrainz catch up.
-# Runs daily for the upcoming season (current.json) until its date passes;
+# Runs daily for the season in current.json until 30 days after its date
+# (recordstoreday.com adds UPCs only after the event);
 # a manual run can name any season.
 
 on:
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       season-id:
-        description: 'Season id (e.g. 2025-november); blank = the upcoming season'
+        description: 'Season id (e.g. 2025-november); blank = the current season'
         required: false
         type: string
 
@@ -57,7 +58,7 @@ jobs:
             season="$(pnpm -s tsx scripts/art-refresh-target.ts)"
           fi
           if [ -z "$season" ]; then
-            echo "No upcoming season; skipping."
+            echo "No season to refresh; skipping."
           fi
           echo "season=$season" >> "$GITHUB_OUTPUT"
 
