@@ -20,7 +20,8 @@ on:
         type: string
 
 concurrency:
-  # Everything that rewrites releases/<season>/ is in this group. Keep it to two
+  # Most jobs that rewrite releases/<season>/ are in this group (not watch-rsd
+  # or ingest; see watch-uk.yml). Keep it to two
   # scheduled workflows, this and watch-uk: a third could cancel one that is
   # waiting (see watch-uk.yml).
   group: refresh-art

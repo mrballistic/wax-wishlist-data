@@ -328,11 +328,8 @@ the app-side contract is `docs/data-contract/uk-regions.md` in each app repo.
   pnpm tsx scripts/ingest-uk.ts <season-id>     # re-merge uk.json after editing overrides
   ```
 
-**Status (2026-11-06):** merged, but `watch-uk` is **disabled** until the iOS
-build with region support (1.4.0) is live in the App Store; Android already
-supports it. Enable it with `gh workflow enable watch-uk.yml` and run it once
-by hand. Until then no season has a `uk.json`, so nothing above changes the
-published data. A real merged sample for app testing is in
+**Status (2026-12-29):** live. `watch-uk` is enabled, and 2026-november carries
+the UK list. A real merged sample for app testing is in
 [`docs/samples/2026-november-releases-with-uk.json`](docs/samples/2026-november-releases-with-uk.json).
 
 ## Other countries' lists (markets)
@@ -414,7 +411,7 @@ Full details, including how to add a country: [`docs/markets.md`](docs/markets.m
   upcoming season's recordstoreday.co.uk list when it's new or revised and
   commits to `main`; see [UK list and regions](#uk-list-and-regions). A second
   job then does [other countries' lists](#other-countries-lists-markets).
-  Currently disabled (see the status note there), which stops both.
+  Disabling it stops both.
 - **ingest-uk.yml** — manual dispatch only. Inputs: `season-id` and an
   optional `pdfUrl` (blank re-merges the saved `uk.json`). Merges, validates
   and commits to the branch it was run from.

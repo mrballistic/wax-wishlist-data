@@ -8,7 +8,9 @@ name: watch-uk
 #
 # Then, in a second job, the same for other countries' lists
 # (scripts/watch-markets.ts). Why that isn't a workflow of its own:
-# - Everything that rewrites releases/<season>/ shares the refresh-art group. A
+# - Most jobs that rewrite releases/<season>/ share the refresh-art group. The
+#   exceptions are watch-rsd and ingest: a push from here while one of them
+#   publishes can make its rebase fail, and it tries again the next day. A
 #   group holds one running and one waiting run, and a newer arrival cancels
 #   the waiting one. Scheduled runs start hours late and bunch up, so a third
 #   schedule in the group could cancel a waiting UK or refresh run. With two
