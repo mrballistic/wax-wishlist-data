@@ -117,7 +117,8 @@ export async function runWatchMarkets(
             '',
             `    ${message(outcome.error)}`,
             '',
-            'Retries daily. To merge by hand: run the `ingest-market` workflow with the list’s URL.',
+            'The saved data is unchanged. Retries daily.',
+            'To merge by hand: run the `ingest-market` workflow with the list’s URL, and with `allow-removals` if the list really did lose rows.',
             'This issue closes itself after the next clean run.',
           ].join('\n'),
         )

@@ -8,13 +8,15 @@ import {
   ingestMarket,
   type IngestMarketDeps,
   MarketListMismatchError,
+  MarketRevisionError,
 } from '../scripts/ingest-market.js'
 import type { MarketAdapter, ParsedMarketList } from '../scripts/markets/adapter.js'
 import { fillMarketCovers } from '../scripts/markets/covers.js'
+import { parseGermanList } from '../scripts/markets/de/parse.js'
 import type { MarketMergeResult } from '../scripts/markets/merge.js'
 import type { MarketRow, Release } from '../scripts/types.js'
 
-import { DATA_ROOT } from './helpers/releases.js'
+import { DATA_ROOT, REPO_ROOT } from './helpers/releases.js'
 import { copySeason, snapshot } from './helpers/season-repo.js'
 
 const SEASON = '2026-april'
@@ -178,6 +180,43 @@ describe('ingestMarket', () => {
     const before = await snapshot(repo)
     await expect(ingestMarket(opts(), deps({ rows: make() }))).rejects.toThrow(want)
     expect(await snapshot(repo)).toEqual(before)
+  })
+
+  describe('a revision that drops rows', () => {
+    it('refuses the first page of a list it has in full, and keeps what is saved', async () => {
+      // The reviewer's scenario, on the real list: 504 rows, then only the first 100.
+      const html = await readFile(join(REPO_ROOT, 'tests/fixtures/markets/de-2026.html'), 'utf8')
+      const full = parseGermanList(html)
+      await ingestMarket(opts(), deps(full))
+      expect(await read(dir('extras.json'))).toHaveLength(264)
+      const before = await snapshot(repo)
+      const cut = deps({ rows: full.rows.slice(0, 100) })
+      for (const over of [{}, { onlyIfChanged: true }, { dryRun: true }]) {
+        await expect(ingestMarket(opts(over), cut)).rejects.toThrow(MarketRevisionError)
+      }
+      expect(await snapshot(repo)).toEqual(before)
+      // By hand, on purpose, it goes through.
+      await ingestMarket(opts({ allowRemovals: true }), cut)
+      expect(await read(dir('extras.json'))).toHaveLength(60)
+    }, 60_000)
+
+    it('allows up to 15%, and doesn’t count a row whose format was corrected', async () => {
+      const all = rows(15, 5)
+      await ingestMarket(opts(), deps({ rows: all }))
+      const corrected = all.map((r) => ({ ...r, format: `${r.format} (red)` }))
+      await ingestMarket(opts(), deps({ rows: corrected.slice(3) }))
+      expect(await read(dir('extras.json'))).toHaveLength(5)
+      await expect(ingestMarket(opts(), deps({ rows: corrected.slice(6) }))).rejects.toThrow(
+        /drops 3 of the 17 saved de rows \(18%, limit 15%\)/,
+      )
+    })
+
+    it('counts another event’s list as a dropped one once a list is saved', async () => {
+      await ingestMarket(opts(), deps({ rows: rows(9, 1) }))
+      await expect(ingestMarket(opts(), deps({ rows: rows(0, 9) }))).rejects.toThrow(
+        MarketRevisionError,
+      )
+    })
   })
 
   it('throws MarketListMismatchError for another event’s list, so the watcher can wait', async () => {

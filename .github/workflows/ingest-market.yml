@@ -21,6 +21,11 @@ on:
         description: 'HTTPS URL of the market’s list (blank = re-merge the saved one)'
         required: false
         type: string
+      allow-removals:
+        description: 'Accept a list that drops more than 15% of the saved rows'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   # Shares the refresh-art group: both rewrite releases/<season>/releases.json.
@@ -38,6 +43,7 @@ jobs:
       SEASON_ID: ${{ inputs.season-id }}
       MARKET: ${{ inputs.market }}
       LIST_URL: ${{ inputs.listUrl }}
+      ALLOW_REMOVALS: ${{ inputs.allow-removals }}
     steps:
       - uses: actions/checkout@v7
 
@@ -67,11 +73,10 @@ jobs:
           DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
           METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
         run: |
-          if [ -n "$LIST_URL" ]; then
-            pnpm tsx scripts/ingest-market.ts "$SEASON_ID" "$MARKET" "$LIST_URL"
-          else
-            pnpm tsx scripts/ingest-market.ts "$SEASON_ID" "$MARKET"
-          fi
+          args=("$SEASON_ID" "$MARKET")
+          if [ -n "$LIST_URL" ]; then args+=("$LIST_URL"); fi
+          if [ "$ALLOW_REMOVALS" = "true" ]; then args+=(--allow-removals); fi
+          pnpm tsx scripts/ingest-market.ts "${args[@]}"
 
       - name: Validate JSON
         run: pnpm tsx scripts/validate.ts

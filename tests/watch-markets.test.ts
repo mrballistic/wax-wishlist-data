@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { MarketListMismatchError } from '../scripts/ingest-market.js'
+import { MarketListMismatchError, MarketRevisionError } from '../scripts/ingest-market.js'
 import type { MarketAdapter, MarketListLink } from '../scripts/markets/adapter.js'
 import type { MarketMergeResult } from '../scripts/markets/merge.js'
 import {
@@ -145,6 +145,21 @@ describe('runWatchMarkets', () => {
     expect(d.issues.ensure).toHaveBeenCalledWith(
       marketIssueTitle('ca', SEASON),
       expect.stringContaining('HTTP 503'),
+    )
+  })
+
+  it('opens an issue for a list that lost rows, and never allows it by itself', async () => {
+    await save()
+    const d = deps({
+      ingest: vi.fn(async () => {
+        throw new MarketRevisionError('drops 404 of the 504 saved de rows')
+      }),
+    })
+    expect(kinds(await runWatchMarkets({ repoRoot: repo }, d))).toEqual(['failed'])
+    expect(d.ingest).toHaveBeenCalledWith(expect.not.objectContaining({ allowRemovals: true }))
+    expect(d.issues.ensure).toHaveBeenCalledWith(
+      marketIssueTitle('de', SEASON),
+      expect.stringMatching(/drops 404[^]*allow-removals/),
     )
   })
 

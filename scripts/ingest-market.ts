@@ -12,11 +12,17 @@ import { fetchList } from './markets/fetch.js'
 import { loadMarketList } from './markets/files.js'
 import { adapterFor } from './markets/index.js'
 import { formatMarketReport, type MarketMergeResult, matchShare } from './markets/merge.js'
+import { droppedRows, MAX_DROPPED_SHARE } from './markets/revision.js'
 import { type MarketList, type RawRelease, type Release, toRawRelease } from './types.js'
 
 /** The list barely overlaps the season's: almost certainly another event's. */
 export class MarketListMismatchError extends Error {
   override name = 'MarketListMismatchError'
+}
+
+/** The list lost too many of the rows saved from it: half a page, not a revision. */
+export class MarketRevisionError extends Error {
+  override name = 'MarketRevisionError'
 }
 
 export interface IngestMarketDeps {
@@ -73,6 +79,8 @@ export interface IngestMarketOptions {
   dryRun?: boolean | undefined
   /** Stop, writing nothing, when the list has the same rows as the saved one. */
   onlyIfChanged?: boolean | undefined
+  /** Accept a list without many of the saved rows. For a person to decide, never the watcher. */
+  allowRemovals?: boolean | undefined
 }
 
 export interface IngestMarketOutcome {
@@ -113,6 +121,17 @@ export async function ingestMarket(
     }
     if (opts.onlyIfChanged && saved && JSON.stringify(saved.rows) === JSON.stringify(parsed.rows)) {
       return { kind: 'unchanged', result: null }
+    }
+    // Before the match share: once a list is saved, another event's list in
+    // its place is also a loss to report, not something to wait out.
+    const dropped = saved && !opts.allowRemovals ? droppedRows(saved.rows, parsed.rows) : []
+    if (saved && dropped.length > saved.rows.length * MAX_DROPPED_SHARE) {
+      const share = Math.round((dropped.length / saved.rows.length) * 100)
+      throw new MarketRevisionError(
+        `The list now has ${parsed.rows.length} rows and drops ${dropped.length} of the ${saved.rows.length} saved ${market} rows ` +
+          `(${share}%, limit ${MAX_DROPPED_SHARE * 100}%); nothing written. ` +
+          'If the source really removed them, merge it by hand and allow removals.',
+      )
     }
     skipped = parsed.skipped
     incoming = {
@@ -182,7 +201,7 @@ export async function ingestMarket(
 }
 
 const USAGE =
-  'Usage: pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [<list-url>] [--from=<saved copy of the list>] [--dry-run]'
+  'Usage: pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [<list-url>] [--from=<saved copy of the list>] [--dry-run] [--allow-removals]'
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2)
@@ -205,6 +224,7 @@ async function main(): Promise<void> {
     listUrl,
     body: from ? await readFile(resolve(from)) : undefined,
     dryRun: argv.includes('--dry-run'),
+    allowRemovals: argv.includes('--allow-removals'),
   })
   if (!result) return
   const report = formatMarketReport(result, seasonId)
