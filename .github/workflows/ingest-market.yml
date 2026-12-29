@@ -1,0 +1,99 @@
+name: ingest-market
+
+# Merge another country's release list (an "extra market", e.g. `de` for
+# recordstoredaygermany.de) into a season whose US list is already published:
+# puts `markets` on every release and writes what only that market sells to
+# extras.json (see docs/markets.md). Leave the URL blank to re-merge the saved
+# list after editing releases/<season-id>/markets/<market>-overrides.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      season-id:
+        description: 'Season id (e.g. 2026-november)'
+        required: true
+        type: string
+      market:
+        description: 'Market code (e.g. de)'
+        required: true
+        type: string
+      listUrl:
+        description: 'HTTPS URL of the market’s list (blank = re-merge the saved one)'
+        required: false
+        type: string
+
+concurrency:
+  # Shares the refresh-art group: both rewrite releases/<season>/releases.json.
+  group: refresh-art
+  cancel-in-progress: false
+
+jobs:
+  ingest-market:
+    runs-on: ubuntu-latest
+    # A first April list means about 250 Discogs lookups and covers.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      SEASON_ID: ${{ inputs.season-id }}
+      MARKET: ${{ inputs.market }}
+      LIST_URL: ${{ inputs.listUrl }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check inputs
+        run: |
+          [[ "$SEASON_ID" =~ ^[0-9]{4}-(april|november)$ ]] || { echo "Invalid season id"; exit 1; }
+          [[ "$MARKET" =~ ^[a-z]{2,3}$ ]] || { echo "Invalid market code"; exit 1; }
+          if [ -n "$LIST_URL" ] && [[ ! "$LIST_URL" =~ ^https:// ]]; then
+            echo "listUrl must be an https URL"; exit 1
+          fi
+
+      - name: Merge the market’s list
+        env:
+          DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
+          DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
+          METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$LIST_URL" ]; then
+            pnpm tsx scripts/ingest-market.ts "$SEASON_ID" "$MARKET" "$LIST_URL"
+          else
+            pnpm tsx scripts/ingest-market.ts "$SEASON_ID" "$MARKET"
+          fi
+
+      - name: Validate JSON
+        run: pnpm tsx scripts/validate.ts
+
+      - name: Commit updates
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "releases/$SEASON_ID/" current.json seasons.json
+          if git diff --staged --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "chore: merge $MARKET list into $SEASON_ID"
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "Push rejected (attempt ${attempt}); rebasing onto latest $BRANCH..."
+            git pull --rebase origin "$BRANCH"
+          done
+          echo "Exhausted push retries." >&2
+          exit 1
