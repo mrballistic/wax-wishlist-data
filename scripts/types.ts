@@ -1,5 +1,23 @@
 import { z } from 'zod'
 
+/** A country list ("market"): `us`, `uk`, `de`, … See docs/markets.md. */
+export const MarketCodeSchema = z.string().regex(/^[a-z]{2,3}$/)
+export type MarketCode = z.infer<typeof MarketCodeSchema>
+
+/**
+ * Contract v4 season fields. Both are present once an extra market's list is
+ * merged into the season, and both are absent before that.
+ */
+const seasonMarketFields = {
+  /** Every market the season covers: `us`, `uk`, then the rest alphabetically. */
+  markets: z.array(MarketCodeSchema).min(1).optional(),
+  /** Absolute URL of the season's extras.json. */
+  extrasUrl: z.string().url().optional(),
+}
+const marketFieldsTogether = (s: { markets?: unknown; extrasUrl?: unknown }): boolean =>
+  (s.markets === undefined) === (s.extrasUrl === undefined)
+const MARKET_FIELDS_MESSAGE = 'markets and extrasUrl must both be present or both be absent'
+
 /**
  * Season status, mirrored from the iOS app's CurrentSeasonDTO.status field.
  * Kept as a string literal union to match the JSON contract exactly.
@@ -28,8 +46,10 @@ export const CurrentSeasonSchema = z
     releasesUrl: z.string().url(),
     artBaseUrl: z.string().url(),
     contentUpdatedAt: z.string().datetime({ offset: true }).optional(),
+    ...seasonMarketFields,
   })
   .strict()
+  .refine(marketFieldsTogether, MARKET_FIELDS_MESSAGE)
 export type CurrentSeason = z.infer<typeof CurrentSeasonSchema>
 
 /**
@@ -46,8 +66,10 @@ export const SeasonSchema = z
     status: SeasonStatusSchema,
     releasesUrl: z.string().url(),
     artBaseUrl: z.string().url(),
+    ...seasonMarketFields,
   })
   .strict()
+  .refine(marketFieldsTogether, MARKET_FIELDS_MESSAGE)
 export type Season = z.infer<typeof SeasonSchema>
 
 export const SeasonsListSchema = z.array(SeasonSchema)
@@ -90,6 +112,13 @@ export const ReleaseSchema = z
      * merged: `["us"]`, `["uk"]` (a UK exclusive) or `["us","uk"]`.
      */
     regions: z.array(RegionSchema).min(1).optional(),
+    /**
+     * Every market the release is sold in, core (`us`, `uk`) and extra.
+     * Present on every release of a season with an extra market merged, and
+     * on none otherwise. `regions` never holds an extra market: shipped apps
+     * read an unknown region as a US release.
+     */
+    markets: z.array(MarketCodeSchema).min(1).optional(),
   })
   .strict()
 export type Release = z.infer<typeof ReleaseSchema>
@@ -147,6 +176,67 @@ export const UkOverridesSchema = z
   })
   .strict()
 export type UkOverrides = z.infer<typeof UkOverridesSchema>
+
+/** One market in markets.json. */
+export const MarketSchema = z
+  .object({
+    code: MarketCodeSchema,
+    /** ISO 3166-1 alpha-2, uppercase. The first is the market's primary country. */
+    countries: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1),
+  })
+  .strict()
+export type Market = z.infer<typeof MarketSchema>
+
+/** `markets.json` (repo root): every market the pipeline can publish. Read by the apps. */
+export const MarketsRegistrySchema = z
+  .object({ version: z.literal(1), markets: z.array(MarketSchema).min(2) })
+  .strict()
+export type MarketsRegistry = z.infer<typeof MarketsRegistrySchema>
+
+/** One row of an extra market's list, cleaned up by the market's adapter. */
+export const MarketRowSchema = z
+  .object({
+    artist: z.string().min(1),
+    title: z.string().min(1),
+    label: z.string(),
+    format: z.string().min(1),
+    description: z.string().optional(),
+    /** Kept here only; not published. */
+    genre: z.string().optional(),
+    coverUrl: z.string().url().optional(),
+  })
+  .strict()
+export type MarketRow = z.infer<typeof MarketRowSchema>
+
+/** `releases/<season>/markets/<code>.json`: a market's parsed list. Pipeline state, not read by the apps. */
+export const MarketListSchema = z
+  .object({
+    market: MarketCodeSchema,
+    sourceUrl: z.string().url(),
+    /** The list's ETag when the server sends one. */
+    etag: z.string().min(1).optional(),
+    fetchedAt: z.string().datetime(),
+    rows: z.array(MarketRowSchema).min(1),
+    /** Row key → id in extras.json, so ids survive re-merges. */
+    ids: z.record(z.string().min(1)).default({}),
+  })
+  .strict()
+export type MarketList = z.infer<typeof MarketListSchema>
+
+/**
+ * `releases/<season>/markets/<code>-overrides.json` (optional): fixes for the
+ * matcher, keyed by the row key shown in the report. `match` pins a row to a
+ * release id, `marketOnly` forces a row to stay off the US and UK lists, and
+ * `skip` drops a row.
+ */
+export const MarketOverridesSchema = z
+  .object({
+    match: z.record(z.string().min(1)).default({}),
+    marketOnly: z.array(z.string().min(1)).default([]),
+    skip: z.array(z.string().min(1)).default([]),
+  })
+  .strict()
+export type MarketOverrides = z.infer<typeof MarketOverridesSchema>
 
 export const ReleaseListSchema = z.array(ReleaseSchema)
 export type ReleaseList = z.infer<typeof ReleaseListSchema>

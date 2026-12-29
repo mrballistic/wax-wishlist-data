@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CurrentSeasonSchema,
+  MarketListSchema,
+  MarketsRegistrySchema,
   RawReleaseSchema,
   ReleaseListSchema,
   ReleaseSchema,
@@ -185,5 +187,47 @@ describe('RawReleaseSchema', () => {
       discogsMasterId: 1,
     }
     expect(RawReleaseSchema.safeParse(bad).success).toBe(false)
+  })
+})
+
+describe('markets (contract v4)', () => {
+  const EXTRAS = 'https://example.com/extras.json'
+
+  it('accepts markets and extrasUrl on a season only as a pair', () => {
+    for (const schema of [SeasonSchema, CurrentSeasonSchema]) {
+      const both = { ...VALID_CURRENT, markets: ['us', 'de'], extrasUrl: EXTRAS }
+      expect(schema.parse(both)).toEqual(both)
+      expect(schema.safeParse({ ...VALID_CURRENT, markets: ['us', 'de'] }).success).toBe(false)
+      expect(schema.safeParse({ ...VALID_CURRENT, extrasUrl: EXTRAS }).success).toBe(false)
+      expect(schema.safeParse({ ...VALID_CURRENT, other: 1 }).success).toBe(false)
+    }
+  })
+
+  it('accepts markets on a release, but not an empty list or a malformed code', () => {
+    const r = { ...VALID_RELEASE, markets: ['us', 'de'] }
+    expect(ReleaseSchema.parse(r)).toEqual(r)
+    expect(ReleaseSchema.safeParse({ ...VALID_RELEASE, markets: [] }).success).toBe(false)
+    expect(ReleaseSchema.safeParse({ ...VALID_RELEASE, markets: ['DE'] }).success).toBe(false)
+  })
+
+  it('never accepts an extra market in regions', () => {
+    expect(ReleaseSchema.safeParse({ ...VALID_RELEASE, regions: ['de'] }).success).toBe(false)
+  })
+
+  it('needs uppercase country codes in the registry, and defaults a list’s ids', () => {
+    const markets = [
+      { code: 'us', countries: ['US'] },
+      { code: 'uk', countries: ['GB'] },
+    ]
+    expect(MarketsRegistrySchema.safeParse({ version: 1, markets }).success).toBe(true)
+    const lower = [{ code: 'us', countries: ['us'] }, markets[1]]
+    expect(MarketsRegistrySchema.safeParse({ version: 1, markets: lower }).success).toBe(false)
+    const list = {
+      market: 'de',
+      sourceUrl: 'https://example.com/list',
+      fetchedAt: '2026-12-29T00:00:00.000Z',
+      rows: [{ artist: 'A', title: 'T', label: '', format: 'LP' }],
+    }
+    expect(MarketListSchema.parse(list).ids).toEqual({})
   })
 })
