@@ -17,6 +17,7 @@ market**, and what only extra markets sell goes in a second file,
 | `markets.json` (repo root) | | Every market, with the countries it serves. The first country is the primary one. |
 | Season object | `markets` | Markets this season covers: `us`, `uk`, then the rest alphabetically. |
 | Season object | `extrasUrl` | URL of `extras.json`. Present exactly when `markets` is. |
+| Season object | `basedOn` | `{ "ca": "us" }`: Canada's list this season is the US list plus its own extras. Absent when no list is like that. |
 | Release | `markets` | Markets that sell it. On every release of a season with an extra market, on none otherwise. |
 
 In `extras.json`, `markets` never holds a core code, there is no `regions`,
@@ -58,6 +59,45 @@ Friday list is a news post at a dated address: merge it with its URL.
 
 The site sends no ETag. The watcher compares the parsed rows with the saved
 ones instead, in one page request a day.
+
+## Canada (`ca`)
+
+`scripts/markets/ca/` reads recordstoredaycanada.ca. Each event has a page with a
+predictable address, which gives artist, title, format and cover. The PDF linked
+from it adds the label, and tells a picture disc from the plain LP when the page
+shows them alike. Notes about the pressing move from the title to the format.
+
+- **April** is a full list, merged like Germany's.
+- **Black Friday** is **based on** the US list. The page has only Canada's own
+  titles and sends people to the US list for the rest. Every US release gets `ca`
+  in its `markets`, and the season gets `"basedOn": { "ca": "us" }`.
+
+For the apps: `markets` alone says what to show. `basedOn` only asks for a
+notice, "Not every record reaches Canada. Ask your store." Shipped apps ignore it.
+
+Canada is **off** in the daily job until the repository variable `WATCH_CANADA`
+is `on`. How to start and stop it:
+[PRD section 9](FEATURE_PRD_markets.md#canada-off-until-switched-on).
+
+### What Record Store Day Canada allows
+
+Agreed with Todd on 2026-12-29.
+
+| We may | We may not, or must |
+|---|---|
+| Read the list or its PDF with a small script, once or twice a day | Fetch more often, or hide who is asking. The importer says `wax-wishlist-data` and links this repo |
+| Show artist, title, label and format | Store or publish their descriptions. We didn't ask for them |
+| Show their cover when no other source has one | Use their cover ahead of another source's |
+| | In the app, link to their site and store list, and say that not every title reaches every store |
+
+Their site asks AI crawlers to keep out. **Only the importer fetches it.** An
+agent or a person working on the code uses a saved copy: run `ingest-market`
+once with `--save=<folder>`, then with `--from=<folder>/<page>.html`. Keep those
+copies out of this repo, which is public. The fixtures are a few records from each
+page.
+
+If they withdraw permission, turn the switch off and take the list out as the PRD
+describes.
 
 ## Records that aren't exclusives (`not-exclusive`)
 
@@ -120,13 +160,15 @@ made-up row.
   If the source really removed them, add `--allow-removals` (`allow-removals` in
   the workflow).
 
-  `--from` reads the list from a file and fetches nothing. The report lists
+  `--save=<folder>` keeps a copy of what it fetches.
+  `--from` reads the list from a file and fetches nothing. A second file the list
+  needs (Canada's PDF) has to be beside it, under the name `--save` gave it. The report lists
   matches to check, and **possible missed matches**: extras that look like a
   release nothing on the list matched. Read those first. In both 2026 lists
   every error found by eye was in that section.
 
 - `scripts/fill-markets.ts [<season-id>] [--minutes=<limit>]`: looks up extras'
-  missing Discogs ids and covers (the list's own cover first). The merge doesn't:
+  missing Discogs ids and covers (the list's own cover first; Canada's last). The merge doesn't:
   run this after it by hand. The workflows commit the merged list first, then run
   this for up to 30 minutes and commit again. What's left waits for the next
   daily run.
@@ -135,7 +177,8 @@ made-up row.
   or revised. It opens one issue per market when a list can't be read, drops
   more than 15% of its rows, disappears, or is still missing 30 days before the
   event, and keeps what is saved. A failure doesn't affect the UK job. The
-  repository variable `WATCH_MARKETS=off` stops it.
+  repository variable `WATCH_MARKETS=off` stops it, and `WATCH_CANADA=on` adds
+  Canada to it.
 
 The job starts running as soon as it is on `main` (if `watch-uk` is enabled),
 and will merge Germany's April 2027 list by itself. What happens, step by step,
@@ -149,7 +192,10 @@ and how to stop it: [PRD section 9](FEATURE_PRD_markets.md#9-rollout).
 3. Add its code and countries to `markets.json`. A country can be in one market
    only.
 4. Dry-run it on a past list, read the report, and set `minRows` and
-   `minMatchShare` from what you find.
+   `minMatchShare` from what you find. `rules` sets them per season, and says when
+   a list is based on another.
+5. If the organizer's permission has limits, use `optIn` and
+   `coversAreLastResort`, and write the limits down here.
 
 ## Samples
 

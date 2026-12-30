@@ -106,7 +106,7 @@ for when they are filled.
 `["us","uk"]`, or `["uk"]` for a UK exclusive, which is an extra release that
 isn't on the US list. See [UK list and regions](#uk-list-and-regions).
 
-`markets` (on releases and season objects) and `extrasUrl` (on season objects)
+`markets` (on releases and season objects) and `extrasUrl` and `basedOn` (on season objects)
 appear only in a season with another country's list merged, which none has yet.
 See [Other countries' lists](#other-countries-lists-markets).
 
@@ -335,7 +335,8 @@ the UK list. A real merged sample for app testing is in
 ## Other countries' lists (markets)
 
 Any number of other country lists can be merged into a season without changing
-what shipped apps read. Germany (also Austria and Switzerland) is the first.
+what shipped apps read. Germany (also Austria and Switzerland) is the first,
+Canada the second.
 Full details, including how to add a country: [`docs/markets.md`](docs/markets.md).
 
 - Every release gets `markets`, e.g. `["us","uk","de"]`. What no US or UK store
@@ -346,7 +347,7 @@ Full details, including how to add a country: [`docs/markets.md`](docs/markets.m
   then looks up ids and covers. Failures don't affect the UK job. They open one
   `watch-markets: could not merge the <code> list for <season-id>` issue, or
   `watch-markets: the job failed`. The repository variable `WATCH_MARKETS=off`
-  stops it.
+  stops it. Canada is left out until `WATCH_CANADA=on`.
 - **Manual:** the `ingest-market` workflow, or
 
   ```sh

@@ -36,7 +36,7 @@ This feature adds **markets**: any number of country lists per season, merged in
 - NG2. Translating release data. Artist, title, label, format, and description ship as the source list prints them.
 - NG3. Changing how the UK list is parsed, matched, or stored. UK exclusives stay in `releases.json`.
 - NG4. Per-market event dates. A season keeps one `date`.
-- NG5. Adapters for Australia, Italy, or any market other than Germany.
+- NG5. Adapters for Australia, Italy, or any market other than Germany and Canada. (Canada added 2026-12-29, section 4.3.1.)
 
 ---
 
@@ -74,6 +74,7 @@ Terms used below:
 - **FR-002.** `markets.json` shall always contain the entries `us` and `uk`. `uk` shall list the countries `GB`, `IM`, `JE`, `GG`, and `IE`. Ireland is new (OQ-4): shipped clients keep sending it to `us`.
 - **FR-003.** A country code shall appear in at most one market's `countries` array. `validate.ts` shall fail when a country appears in two.
 - **FR-004.** A season object (in `current.json` and `seasons.json`) shall gain two optional fields: `markets` (array of market codes) and `extrasUrl` (absolute URL). Both are present, or both are absent.
+  - A third, `basedOn` (market code to core market code, never empty), is present only when a market's list that season is a core market's list plus its own extras. See FR-048.
 - **FR-005.** The pipeline shall write `markets` and `extrasUrl` on a season only when at least one extra market's list is merged into it. A season with only US and UK lists stays a v3 season, byte-identical to today.
 - **FR-006.** A v4 season's `markets` array shall contain `us`, shall contain `uk` when `releases/<season>/uk.json` exists, and shall contain every merged extra market. Order: `us`, `uk`, then the rest alphabetically.
 - **FR-007.** A release object shall gain one optional field, `markets` (array of market codes, at least one). In a v4 season every release in `releases.json` and in `extras.json` shall carry it.
@@ -134,6 +135,22 @@ Terms used below:
 - **FR-046.** The Germany adapter shall set `minRows` to 50. Its `minMatchShare` is 0.3 (OQ-2).
 - **FR-047.** `markets.json` shall list market `de` with countries `DE`, `AT`, `CH`, in that order.
 
+### 4.3.1 A list based on another, and the Canada adapter (added 2026-12-29)
+
+Record Store Day Canada publishes a full list in April. For Black Friday it lists only its own titles (17 in 2026) and sends people to the US list for the rest.
+
+- **FR-048.** A market's list may be **based on** a core market for one season: `basedOn: "us"` in `releases/<season>/markets/<code>.json`, set by its adapter.
+  - Every release sold in that core market shall get the market's code in `markets`, whether or not the list has a row for it. Rows are matched, and unmatched rows become extras, as for any list. So a release's `markets` is complete, and an app needs no rule for these lists to show the right records.
+  - The season object shall say so in `basedOn`: `{ "ca": "us" }`. It is the apps' cue for the notice in FR-058a, and nothing else.
+  - `validate.ts` shall fail when the season's `basedOn` differs from the saved lists', or when a release of the core market lacks the based market's code.
+- **FR-049.** `scripts/markets/ca/` shall read recordstoredaycanada.ca: `/record-store-day/<year>` for April and `/black-friday/<year>` for Black Friday. The page gives artist, title, format and cover; the PDF it links gives the label.
+  - It shall make one request a day, and a second for the PDF only when the page's records differ from the saved ones or some have no label. It shall never open a record's own page, nor read or keep a description.
+  - It shall throw, which opens an issue and changes nothing, when the page doesn't name its own address, doesn't say how many records it shows, shows another number of them, prints them without artist, title or format, drops its PDF link, or links a PDF without 80% of its records.
+  - `minRows` is 100 in April and 3 on Black Friday. `minMatchShare` is 0.3 in April. On Black Friday it is 0, since that page may show nothing the US has; the page's address says which event it is. A Black Friday page with more than 60 records is refused as a full list (OQ-8).
+  - Its covers shall be used only for extras that no other source has a cover for (`coversAreLastResort`).
+  - The watcher shall skip it unless the repository variable `WATCH_CANADA` is `on`.
+- **FR-049a.** When several extra markets sell an extra, it shall be printed as the first list that describes it prints it, else as the first list does. Canada's list has no descriptions and barer formats, so adding it changes nothing a German shopper sees.
+
 ### 4.4 Both apps
 
 - **FR-050.** The app shall decode `markets` on a release as an optional string array, and `markets` and `extrasUrl` on a season as optional values. An unknown or malformed value in these fields shall never fail decoding of the list.
@@ -145,6 +162,7 @@ Terms used below:
 - **FR-056.** The **active market** for a season shall be the user's chosen market when the season covers it, and `us` otherwise. Browse filtering, badges, counts, and empty states shall all use the active market.
 - **FR-057.** Browse shall keep three scopes, with these rules for active market `M`: "Available here" (default) shows releases whose effective markets include `M`; "Only here" shows releases whose effective markets equal `{M}`; "Other regions" shows every release.
 - **FR-058.** When a season doesn't cover the user's chosen market, Browse shall show a one-line notice above the list: "No {market name} list for this drop. Showing the US list." The notice is not dismissible and disappears when the season covers the market.
+- **FR-058a.** When the season's `basedOn` has the active market, Browse shall show a one-line notice in the same place: “Not every record reaches {country name}. Ask your store.” One localized string with a placeholder, as FR-058. An app that doesn't know `basedOn` shows the right records without the notice.
 - **FR-059.** A release whose effective markets exclude the active market shall carry a region badge wherever a badge shows today: Browse, release details, the Wishlist, Day-of Mode, and PDF exports.
 - **FR-060.** The badge text shall come from one localized format string with one placeholder (English: "%@ only"). The placeholder is the release's effective market codes, uppercased, in season order, joined by ", ". With more than two codes it is the first two, then " +N". Examples: "UK only", "DE only", "DE, AU only", "DE, AU +1 only".
 - **FR-061.** Both apps shall remove the strings "UK exclusive" and "US only" in favor of FR-060.
@@ -213,7 +231,8 @@ Versions below were read from the repos on 2026-12-28. They weren't looked up ag
   "markets": [
     { "code": "us", "countries": ["US"] },
     { "code": "uk", "countries": ["GB", "IM", "JE", "GG", "IE"] },
-    { "code": "de", "countries": ["DE", "AT", "CH"] }
+    { "code": "de", "countries": ["DE", "AT", "CH"] },
+    { "code": "ca", "countries": ["CA"] }
   ]
 }
 ```
@@ -248,7 +267,8 @@ Served at `https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/
   "artBaseUrl": "https://.../releases/2027-april/art/",
   "contentUpdatedAt": "2027-02-10T15:31:02.000Z", // current.json only
   "markets": ["us", "uk", "de"],                    // new, optional
-  "extrasUrl": "https://.../releases/2027-april/extras.json" // new, optional
+  "extrasUrl": "https://.../releases/2027-april/extras.json", // new, optional
+  "basedOn": { "ca": "us" }                          // new, optional: Black Friday only (FR-048)
 }
 ```
 
@@ -307,6 +327,8 @@ export const MarketListSchema = z
     sourceUrl: z.string().url(),
     etag: z.string().min(1).optional(),
     fetchedAt: z.string().datetime(),
+    /** The core market whose list this one adds to (FR-048). */
+    basedOn: z.enum(['us', 'uk']).optional(),
     rows: z.array(MarketRowSchema).min(1),
     /** Row key → extras id, so ids survive re-merges. */
     ids: z.record(z.string().min(1)).default({}),
@@ -356,7 +378,13 @@ export interface MarketAdapter {
   minMatchShare: number
   /** The list for this season, or why there is none to read. */
   discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | MarketListMissing>
-  parse(body: Buffer): Promise<ParsedMarketList>
+  /** `context`: the season, the rows saved last time, and a way to fetch a second file. */
+  parse(body: Buffer, context: ParseContext): Promise<ParsedMarketList>
+  /** This season's minRows, minMatchShare, maxRows and basedOn, where they differ. */
+  rules?(seasonId: string): SeasonRules
+  /** Not watched unless this repository variable is `on`. */
+  optIn?: string
+  coversAreLastResort?: true
 }
 ```
 
@@ -365,6 +393,7 @@ export interface MarketAdapter {
 | Source | Access | Notes |
 |---|---|---|
 | recordstoredaygermany.de release list | Anonymous HTTPS GET of an HTML page | The 2026 list is a ten-column table with a "Stand" (as-of) date and a linked PDF. Fetch at most once per watcher run, 60-second timeout, as `ingest-uk.ts` does. |
+| recordstoredaycanada.ca list page and its PDF | Anonymous HTTPS GET, with permission (`docs/markets.md`) | One or two requests a day. The site asks AI crawlers to keep out: only the importer fetches it. Work from saved copies (`--save`, `--from`). |
 
 ---
 
@@ -424,7 +453,16 @@ Required contract tests in `wax-wishlist-data`:
    - There is one open issue per problem, not one a day. It closes itself on the next clean run.
 7. Until 30 days after the event, the job keeps looking for ids and covers that are still missing.
 
-Black Friday lists are never merged on their own.
+Germany's Black Friday list is never merged on its own. Canada's would be, once its switch is on.
+
+### Canada: off until switched on
+
+Merging this code starts nothing for Canada: the `markets` job prints `ca: not watched` and sends its site no request.
+
+- **To start:** `gh variable set WATCH_CANADA --body on`. From the next daily run, Canada follows the steps above, for April and for Black Friday. `WATCH_MARKETS=off` still stops everything.
+- **To stop:** `gh variable delete WATCH_CANADA`. The list already merged stays. To take it out of a season, delete `releases/<season>/markets/ca.json` (not the folder, if Germany is in it), and run `refresh-art` for the season.
+- **By hand:** `ingest-market` with market `ca` and the page's address works whatever the switch says.
+- After a merge, the job downloads Canadian covers for the extras no other source has one for, once each. That is separate from the one or two requests a day.
 
 ### How to stop it
 
@@ -437,7 +475,7 @@ Stopping only the German job leaves US and UK work running. Don't disable `watch
 
 ## 10. Out of scope
 
-- Adapters for Australia, Italy, France, the Netherlands, Japan, or any market other than Germany.
+- Adapters for Australia, Italy, France, the Netherlands, Japan, or any market other than Germany and Canada.
 - Publishing `genre`, or any filter built on it.
 - Store finders, maps, opening times, or stock.
 - Per-market dates, per-market labels, or a second event calendar.
@@ -461,12 +499,13 @@ Answers from the data-repo build and Todd's decisions of 2026-12-28 are marked *
 - ⚠️ OPEN QUESTION OQ-3: **Does Germany run a Black Friday list?** If not, November seasons never cover `de`, and German users get the FR-058 notice every fall. Confirm that this is the wanted behavior.
   **Answer:** yes, it does.
 - ⚠️ OPEN QUESTION OQ-4: **Ireland and Canada.** The UK organizers describe their event as covering the UK and Ireland, and `IE` maps to `us` today. Adding `IE` to market `uk` is a one-line registry change that only 1.5.0 clients would see. Canada's list source is unknown, so `CA` stays on `us`.
-  **Answer:** `IE` joins `uk`. `CA` gets its own market later.
+  **Answer:** `IE` joins `uk`. `CA` has its own market since 2026-12-29 (section 4.3.1).
 - ⚠️ OPEN QUESTION OQ-5: **"Not RSD exclusive" rows.** FR-043 drops them. The alternative is to publish them with a new `category` value, which shipped clients would show with no category label. Confirm the drop.
   **Answer (Todd, 2026-12-29):** include them, without calling them Exclusive. FR-043 now says how. One row of 643 in the two 2026 lists is marked, and it matches the US list.
 - ⚠️ OPEN QUESTION OQ-6: **Promotion of an extra.** When a later US or UK revision adds a title that was an extra, it moves into `releases.json` under the US id. If the two ids differ, a user who wishlisted the extra loses that entry. The slug scheme is the same on both sides, so the ids usually match. This PRD accepts the gap. The fix, a `formerIds` field that clients migrate from, is a follow-up.
 - ⚠️ OPEN QUESTION OQ-7: **Reuse of the German site's covers and descriptions.** The pipeline copies them into the public data repo, as it does for the UK site. Confirm the same posture applies.
   **Answer (Todd, 2026-12-29):** yes. Use the site's covers and descriptions, as for the UK site.
+- ⚠️ OPEN QUESTION OQ-8: **A full Canadian Black Friday list.** Canada published about 125 to 170 Black Friday titles each year from 2020 to 2025, and 17 in 2026. If 2027's page is full again, is it Canada's list as it stands, or still the US list plus extras? Until that's decided, the importer stops and opens an issue. The first is a one-line change to `rules` in `scripts/markets/ca/index.ts`.
 
 ---
 
@@ -522,3 +561,42 @@ A missed match shows one record twice: once from the US list without `de`, once 
 ```
 
 **Second formats.** Matching is one-to-one, so a CD whose LP is on the US list becomes an extra when the US list has no CD (Alcatrazz in April; Archive and Grateful Dead on Black Friday). That is right: only Germany sells that CD.
+
+---
+
+## 13. Appendix: Canada dry run, 2026-12-29
+
+`ingest-market --dry-run` for `ca` against both 2026 seasons, from pages the importer fetched that day and the live `releases.json`.
+
+| | April 2026 | Black Friday 2026 |
+|---|---|---|
+| Records on the page | 282 | 17 |
+| Matched to the US or UK list | 235 (83%) | 10 (6 on the US list, 4 UK exclusives) |
+| New extras | 47 | 7 |
+| In the PDF but not on the page | 2 | 0 |
+| Matches the report asks to check (score under 0.8) | 1, right | 0 |
+| Without a label | 6, of which 4 extras | 0 |
+| Sold in Canada in all | 282 | 197: 186 US, 4 UK, 7 extras |
+
+Against the wrong event, April's list matched 2% to 3%, so `minMatchShare` is 0.3 like the others.
+
+**Wrong matches: 0 of 245.** Three checks:
+
+1. In 228, artist and title are the same on both lists once case and punctuation are ignored. The other 17 were read one by one: suffixes ("Zoetrope LP", "(35th Anniversary)"), typos, and "Krishna" for "Krsna".
+2. A second score (word overlap of artist and title together, with CD kept apart from vinyl) picked the same release for all 245, including the four titles sold as both CD and LP.
+3. Where the two lists' labels differ, it is mostly a distributor, a parent or a sister label (Warner Music for Atlantic). None points to another record.
+
+**Missed matches: probably 3 of 47 in April, 0 of 7 on Black Friday.** All three are under "Possible missed matches" in the report. Judas Priest is close to certain. Neil Young and Lucy Dacus ("New Song" was a placeholder) are likely, and Germany's list has the same two. Left unmatched, each shows twice.
+
+```json
+// 2026-april/markets/ca-overrides.json
+{
+  "match": {
+    "judas-priest-live-in-la-lp": "judas-priest-live-in-los-angeles-90",
+    "neil-young-the-chrome-hearts-as-time-explodes-2xlp-clear-vinyl": "neil-young-the-chrome-hearts-the-live-album",
+    "lucy-dacus-new-song-7": "lucy-dacus-planting-tomatoes"
+  }
+}
+```
+
+**With Germany's April list as well:** 36 of Canada's 47 extras are also German extras. All 36 pairs were read, and all are right.
