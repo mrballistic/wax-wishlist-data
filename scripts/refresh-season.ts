@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import { unlockerFromEnv } from './art/brightdata.js'
 import { writeArtCandidates } from './art/candidates.js'
+import { applyReviewedBarcodes, clearReviewedBarcodes, loadReviewedBarcodes } from './barcodes/reviewed.js'
 import { applyDiscogsOverrides, isPinned, loadDiscogsOverrides } from './discogs-overrides.js'
 import { enrichDiscogs } from './enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from './fetch-art.js'
@@ -47,10 +48,13 @@ export async function refreshSeason(
   const now = opts.now ?? (() => new Date().toISOString())
   const releasesPath = resolve(opts.repoRoot, 'releases', opts.seasonId, 'releases.json')
   const original = ReleaseListSchema.parse(JSON.parse(await readFile(releasesPath, 'utf8')))
-  let releases = original
+  // Reviewed barcodes come off before the official pages are read and go back on
+  // after, only where those still have none.
+  const barcodes = await loadReviewedBarcodes(opts.repoRoot, opts.seasonId)
+  let releases = clearReviewedBarcodes(original, barcodes)
   // recordstoreday.com lists US releases only; UK exclusives stay out of the
   // site match so they can't pick up a US release's data.
-  const usReleases = original.filter(isUsRelease)
+  const usReleases = releases.filter(isUsRelease)
   const season = usReleases.map(toRawRelease)
 
   try {
@@ -66,6 +70,7 @@ export async function refreshSeason(
   } catch (err) {
     console.warn(`site enrichment failed: ${(err as Error).message}`)
   }
+  releases = applyReviewedBarcodes(releases, barcodes)
 
   try {
     // Hand fixes first (a pin replaces a wrong id; a rejected id is cleared

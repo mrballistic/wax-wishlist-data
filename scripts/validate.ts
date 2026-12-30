@@ -4,6 +4,11 @@ import { resolve } from 'node:path'
 import type { ZodTypeAny } from 'zod'
 
 import { ART_CANDIDATES_FILE, ArtCandidatesSchema } from './art/candidates.js'
+import {
+  checkReviewedBarcodes,
+  loadReviewedBarcodes,
+  REVIEWED_BARCODES_FILE,
+} from './barcodes/reviewed.js'
 import { DISCOGS_OVERRIDES_FILE, DiscogsOverridesSchema } from './discogs-overrides.js'
 import { coverLogPath, CoverLogSchema } from './markets/cover-log.js'
 import {
@@ -149,6 +154,31 @@ async function validateMarkets(
   }
 }
 
+const parseJson = (raw: string): unknown => {
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+}
+
+async function validateBarcodes(
+  seasonId: string,
+  releases: Release[],
+  published: { seasonId: string; id: string; upc?: string | null | undefined }[],
+): Promise<Problem[]> {
+  const path = resolve(RELEASES_DIR, seasonId, REVIEWED_BARCODES_FILE)
+  try {
+    const reviewed = await loadReviewedBarcodes(REPO_ROOT, seasonId)
+    return checkReviewedBarcodes(reviewed, releases, published, seasonId).map((message) => ({
+      path,
+      message,
+    }))
+  } catch (err) {
+    return [{ path, message: (err as Error).message }]
+  }
+}
+
 async function validateReleases(registry: MarketsRegistry | null): Promise<Problem[]> {
   const problems: Problem[] = []
   let entries: string[] = []
@@ -156,6 +186,14 @@ async function validateReleases(registry: MarketsRegistry | null): Promise<Probl
     entries = await readdir(RELEASES_DIR)
   } catch {
     return problems
+  }
+
+  const published: { seasonId: string; id: string; upc?: string | null | undefined }[] = []
+  for (const seasonId of entries) {
+    const raw = await readText(resolve(RELEASES_DIR, seasonId, 'releases.json')).catch(() => null)
+    // A list that doesn't parse is reported below.
+    const list = raw === null ? null : ReleaseListSchema.safeParse(parseJson(raw))
+    if (list?.success) published.push(...list.data.map(({ id, upc }) => ({ seasonId, id, upc })))
   }
 
   for (const entry of entries) {
@@ -177,6 +215,7 @@ async function validateReleases(registry: MarketsRegistry | null): Promise<Probl
       const covered = result.data.filter((r) => r.artFilename && artFiles.has(r.artFilename))
       coverageLines.push(`  ${entry}: ${covered.length} / ${result.data.length} art files present`)
       if (registry) problems.push(...(await validateMarkets(entry, result.data, registry)))
+      problems.push(...(await validateBarcodes(entry, result.data, published)))
     } catch (err) {
       problems.push({ path: releasesPath, message: `${(err as Error).message}` })
     }

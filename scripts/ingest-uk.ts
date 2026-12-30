@@ -2,6 +2,7 @@ import { appendFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { writeArtCandidates } from './art/candidates.js'
+import { applyReviewedBarcodes, clearReviewedBarcodes, loadReviewedBarcodes } from './barcodes/reviewed.js'
 import { applyDiscogsOverrides, isPinned, loadDiscogsOverrides } from './discogs-overrides.js'
 import { enrichDiscogs } from './enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from './fetch-art.js'
@@ -154,7 +155,11 @@ export async function ingestUk(
   // watcher's and the daily refresh's business. Hand fixes in
   // discogs-overrides.json apply before and after, as in publish.
   const overrides = await loadDiscogsOverrides(opts.repoRoot, opts.seasonId)
-  let releases = applyDiscogsOverrides(merged, overrides)
+  const barcodes = await loadReviewedBarcodes(opts.repoRoot, opts.seasonId)
+  let releases = applyReviewedBarcodes(
+    clearReviewedBarcodes(applyDiscogsOverrides(merged, overrides), barcodes),
+    barcodes,
+  )
   const needing = releases.filter(
     (r) =>
       r.regions?.length === 1 &&

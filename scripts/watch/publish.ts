@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import { unlockerFromEnv } from '../art/brightdata.js'
 import { writeArtCandidates } from '../art/candidates.js'
+import { applyReviewedBarcodes, clearReviewedBarcodes, loadReviewedBarcodes } from '../barcodes/reviewed.js'
 import { applyDiscogsOverrides, loadDiscogsOverrides } from '../discogs-overrides.js'
 import { type DiscogsInput, enrichDiscogs } from '../enrich-discogs.js'
 import { formatCoverageSummary, runArtCascade } from '../fetch-art.js'
@@ -102,7 +103,10 @@ function withPrevious(raw: RawRelease, previous: Release | undefined): Release {
  */
 export async function publishSeason(input: PublishInput, deps: PublishDeps = defaultPublishDeps): Promise<void> {
   const path = resolve(input.repoRoot, 'releases', input.seasonId, 'releases.json')
-  const previous = new Map((await loadExisting(path)).map((r) => [r.id, r]))
+  // Without the reviewed barcodes, which would keep an official one out; they go
+  // back on below where there still is none.
+  const barcodes = await loadReviewedBarcodes(input.repoRoot, input.seasonId)
+  const previous = new Map(clearReviewedBarcodes(await loadExisting(path), barcodes).map((r) => [r.id, r]))
   let releases = input.releases.map((r) => withPrevious(r, previous.get(r.id)))
 
   try {
@@ -126,6 +130,8 @@ export async function publishSeason(input: PublishInput, deps: PublishDeps = def
     releases = merged.releases
     if (merged.result) console.log(formatUkReport(merged.result, input.seasonId))
   }
+
+  releases = applyReviewedBarcodes(releases, barcodes)
 
   // Hand fixes: before the lookup (pinned ids aren't searched, rejected ones
   // are searched again) and after the carry-forward, which could restore a
