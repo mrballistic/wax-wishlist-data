@@ -11,6 +11,7 @@ import type { MarketAdapter } from './markets/adapter.js'
 import { loadMarketList, readText, releasesPath } from './markets/files.js'
 import { ADAPTERS } from './markets/index.js'
 import { formatMarketReport, type MarketMergeResult } from './markets/merge.js'
+import { type Env, isOn } from './markets/switches.js'
 import { CurrentSeasonSchema } from './types.js'
 import { createGitHubIssueClient, type IssueClient, noopIssueClient } from './watch/issues.js'
 
@@ -30,10 +31,8 @@ export type WatchMarketsOutcome =
   | { kind: 'checked'; seasonId: string; markets: MarketOutcome[] }
 
 /** The markets to watch: all but those that need a switch turned on, unless it is. */
-export const watched = (
-  adapters: readonly MarketAdapter[],
-  env: Record<string, string | undefined>,
-): MarketAdapter[] => adapters.filter((a) => !a.optIn || env[a.optIn] === 'on')
+export const watched = (adapters: readonly MarketAdapter[], env: Env): MarketAdapter[] =>
+  adapters.filter((a) => !a.optIn || isOn(a.optIn, env))
 
 export interface WatchMarketsDeps {
   today: () => string
@@ -136,7 +135,8 @@ export async function runWatchMarkets(
           [
             `The markets watcher failed for ${adapter.code}, ${seasonId}:`,
             '',
-            `    ${message(outcome.error)}`,
+            // Every line indented, or the rest would be outside the code block.
+            message(outcome.error).replace(/^/gm, '    '),
             '',
             'The saved data is unchanged. Retries daily.',
             'To merge by hand: run the `ingest-market` workflow with the list’s URL, and with `allow-removals` if the list really did lose rows.',

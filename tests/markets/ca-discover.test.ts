@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { canada, canadianListUrl } from '../../scripts/markets/ca/index.js'
+import { fetchList } from '../../scripts/markets/fetch.js'
 import { ADAPTERS } from '../../scripts/markets/index.js'
 import { watched } from '../../scripts/watch-markets.js'
 import { APRIL_PAGE, APRIL_URL, FRIDAY_PAGE, FRIDAY_URL } from '../helpers/canada.js'
@@ -9,6 +10,39 @@ const respond = (body: string | null, init?: ResponseInit) =>
   vi.fn<typeof fetch>(async () => new Response(body, init))
 const discover = (f: ReturnType<typeof respond>, seasonId = '2026-april') =>
   canada.discover(seasonId, f)
+
+beforeEach(() => vi.stubEnv('WATCH_CANADA', 'on'))
+afterEach(() => vi.unstubAllEnvs())
+
+describe('Canada’s switch', () => {
+  const urls = [
+    APRIL_URL,
+    'http://recordstoredaycanada.ca/a.jpg',
+    'https://www.recordstoredaycanada.ca/a.jpg',
+    'https://RecordStoreDayCanada.ca./a.pdf',
+  ]
+
+  it.each(['', 'off', 'true'])(
+    'at “%s” lets no request out, for a list or a cover',
+    async (value) => {
+      vi.stubEnv('WATCH_CANADA', value)
+      const f = respond('x')
+      for (const url of urls) await expect(fetchList(url, f)).rejects.toThrow(/WATCH_CANADA isn’t/)
+      await expect(discover(f)).rejects.toThrow(/WATCH_CANADA isn’t/)
+      expect(f).not.toHaveBeenCalled()
+      // Nobody else's site has it.
+      await fetchList('https://www.recordstoredaygermany.de/a.jpg', f)
+      await fetchList('https://notrecordstoredaycanada.ca/a.jpg', f)
+      expect(f).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('at “on” lets them out', async () => {
+    const f = respond('x')
+    for (const url of urls) await fetchList(url, f)
+    expect(f).toHaveBeenCalledTimes(urls.length)
+  })
+})
 
 describe('canada.discover', () => {
   it('knows both events’ addresses, and asks once, saying who it is', async () => {

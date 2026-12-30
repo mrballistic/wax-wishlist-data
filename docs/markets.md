@@ -75,8 +75,8 @@ shows them alike. Notes about the pressing move from the title to the format.
 For the apps: `markets` alone says what to show. `basedOn` only asks for a
 notice, "Not every record reaches Canada. Ask your store." Shipped apps ignore it.
 
-Canada is **off** in the daily job until the repository variable `WATCH_CANADA`
-is `on`. How to start and stop it:
+Canada is **off** until the repository variable `WATCH_CANADA` is `on`: until
+then no script, scheduled or by hand, sends its site any request, covers included. How to start and stop it:
 [PRD section 9](FEATURE_PRD_markets.md#canada-off-until-switched-on).
 
 ### What Record Store Day Canada allows
@@ -92,12 +92,27 @@ Agreed with Todd on 2026-12-29.
 
 Their site asks AI crawlers to keep out. **Only the importer fetches it.** An
 agent or a person working on the code uses a saved copy: run `ingest-market`
-once with `--save=<folder>`, then with `--from=<folder>/<page>.html`. Keep those
+once with `WATCH_CANADA=on` and `--save=<folder>`, then with `--from=<folder>/<page>.html`. Keep those
 copies out of this repo, which is public. The fixtures are a few records from each
 page.
 
-If they withdraw permission, turn the switch off and take the list out as the PRD
-describes.
+#### If they withdraw permission
+
+1. `gh variable delete WATCH_CANADA`, and wait for any `watch-uk` or
+   `ingest-market` run to finish. From then on nothing requests their site.
+2. On an up-to-date `main`, delete the covers that came from their site:
+
+   ```sh
+   pnpm tsx scripts/remove-market-covers.ts ca --dry-run   # lists them
+   pnpm tsx scripts/remove-market-covers.ts ca
+   ```
+
+   It goes by `releases/<season>/markets/cover-log.json`, for every season, so
+   run it before deleting anything there. Covers from other sources stay, and so
+   does one replaced since by another picture. Commit the result.
+3. Take the list out as the PRD describes.
+
+The files are still in the git history, and in any app build that bundled them.
 
 ## Records that aren't exclusives (`not-exclusive`)
 
@@ -125,7 +140,8 @@ made-up row.
 
 - `scripts/markets/adapter.ts`: the interface a market implements.
 - `scripts/markets/merge.ts`: matches a list to `releases.json` with the UK
-  matcher (artist + title, format as a tie-break, one-to-one), then to other
+  matcher (artist + title, format as a tie-break, one-to-one, never two
+  different volume or part numbers), then to other
   markets' extras, then makes extras of the rest.
 - `scripts/markets/stamp.ts`, `apply.ts`: put `markets` on the releases and the
   season and write the files that changed. Every US or UK publish and the daily
@@ -162,8 +178,8 @@ made-up row.
 
   `--save=<folder>` keeps a copy of what it fetches.
   `--from` reads the list from a file and fetches nothing. A second file the list
-  needs (Canada's PDF) has to be beside it, under the name `--save` gave it. The report lists
-  matches to check, and **possible missed matches**: extras that look like a
+  needs (Canada's PDF) has to be beside it, under the name `--save` gave it. The
+  report lists matches to check, and **possible missed matches**: extras that look like a
   release nothing on the list matched. Read those first. In both 2026 lists
   every error found by eye was in that section.
 
@@ -171,7 +187,11 @@ made-up row.
   missing Discogs ids and covers (the list's own cover first; Canada's last). The merge doesn't:
   run this after it by hand. The workflows commit the merged list first, then run
   this for up to 30 minutes and commit again. What's left waits for the next
-  daily run.
+  daily run. A list's cover that fails is tried again after 3 days and after 10
+  more, then left. To have it tried again, delete its entry in
+  `releases/<season>/markets/cover-log.json`.
+- `scripts/remove-market-covers.ts <market> [--dry-run]`: deletes the covers that
+  came from one market's list.
 - `scripts/watch-markets.ts`, the `markets` job of `watch-uk.yml` (daily, after
   the UK job): merges each market's list for the upcoming season when it's new
   or revised. It opens one issue per market when a list can't be read, drops

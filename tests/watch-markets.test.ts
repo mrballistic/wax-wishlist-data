@@ -186,6 +186,21 @@ describe('runWatchMarkets', () => {
     })
   })
 
+  it('keeps every line of what a page says inside the code block', async () => {
+    const ingest = async (): Promise<never> => {
+      throw new Error('unexpected columns: A\n\n@someone\nhttps://evil.test')
+    }
+    let body = ''
+    const issues = {
+      ...deps().issues,
+      ensure: async (_: string, text: string) => void (body = text),
+    }
+    await runWatchMarkets({ repoRoot: repo }, deps({ ingest, issues }))
+    expect(body).toContain(
+      '\n    unexpected columns: A\n    \n    @someone\n    https://evil.test\n',
+    )
+  })
+
   it('opens one issue for a failing market and still checks the others', async () => {
     const d = deps({
       adapters: [

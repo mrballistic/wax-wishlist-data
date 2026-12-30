@@ -47,6 +47,8 @@ jobs:
       MARKET: ${{ inputs.market }}
       LIST_URL: ${{ inputs.listUrl }}
       ALLOW_REMOVALS: ${{ inputs.allow-removals }}
+      # Not "on": nothing is fetched from Canada's site, by hand either.
+      WATCH_CANADA: ${{ vars.WATCH_CANADA }}
     steps:
       - uses: actions/checkout@v7
         with:

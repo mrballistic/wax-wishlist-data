@@ -93,6 +93,7 @@ Terms used below:
 
 - **FR-020.** `scripts/markets/adapter.ts` shall define the `MarketAdapter` interface from section 6.6. Each extra market has one adapter under `scripts/markets/<code>/`.
 - **FR-021.** `scripts/markets/merge.ts` shall match each market row against, in order: the season's `releases.json` releases, then the existing extras. It shall reuse the artist, title, and format scoring that `scripts/uk/merge.ts` uses, by exporting that scoring from `uk/merge.ts` without changing its results. Matching is one-to-one.
+  - Two titles whose volume, part or disc numbers differ shall never match, whether written as digits, Roman numerals or words ("Vol. 4" and "Volume Three"). When only one title has such a number, the pair may match but shall be listed among the matches to check. `scripts/uk/numbers.ts`; it applies to the UK list too.
 - **FR-022.** A row that matches no release shall become a new extra, built from the row's artist (written the US way via `displayArtist`), title, label, format, description, and cover.
 - **FR-023.** `scripts/markets/stamp.ts` shall compute every release's `markets` as: its core codes (FR-009), plus every extra market with a row matched to it. It shall write codes in the order `us`, `uk`, then alphabetical.
 - **FR-024.** When no extra market is merged into a season, `stamp.ts` shall remove `markets` from every release and remove `markets` and `extrasUrl` from the season, restoring a v3 season.
@@ -104,6 +105,8 @@ Terms used below:
 - **FR-029.** `releases/<season>/markets/<code>-overrides.json` shall support three keys: `match` (row key to release id), `marketOnly` (row keys forced to be extras), and `skip` (row keys dropped). An override whose row had its format corrected shall keep applying to that row: `markets/<code>.json` records the row's new key in `renamed`, and the report lists it. The pipeline never edits the overrides file.
 - **FR-030.** `scripts/fill-markets.ts` shall look up what extras lack: Discogs ids, then the covers their lists link, then Discogs and MusicBrainz covers for the rest. It never replaces existing art, except from `manual-art/`. It is separate from the merge, so a list is published before the slow part:
   - The workflows shall commit the merged list first, then run it with a 30-minute limit and commit what it found. The next daily run does the rest, and retries what wasn't found, until 30 days after the event.
+  - A list's cover that fails to download shall be tried three times at most: at once, 3 days later, and 10 days after that. `releases/<season>/markets/cover-log.json` remembers failures, and which market each saved cover came from. This holds for every market. Before 2026-12-29 every failure was repeated daily.
+  - It shall ask a market's site for nothing while that market's switch is off.
   - It shall read and write extras only. It leaves out the recordstoreday.com art sources, whose pictures are of US releases, and doesn't write `art-candidates.json`.
 - **FR-031.** Every step that rewrites `releases.json` (`ingest.ts`, the `watch-rsd` publish, `ingest-uk.ts`, and the daily refresh) shall re-apply every saved `markets/<code>.json` afterward, in alphabetical order of market code, so a US or UK revision never drops markets data.
 - **FR-032.** The gate, the site repair, and the recordstoreday.com daily refresh shall never read or write `extras.json` rows, as they already skip UK exclusives.
@@ -115,6 +118,7 @@ Terms used below:
   - Every job that commits data shall check out the tip of its branch, not the commit it was triggered at.
 - **FR-035.** `watch-markets` shall exit quietly when the season's US list isn't published, when `discover` finds no list, or on `MarketListMismatchError`.
   - The last two are failures once a list has been merged for the season, and from 30 days before the event: a block page, a redesign or a moved address looks the same as a list that isn't up yet. A season `discover` never looks for (`manual`) is always quiet.
+  - Text from a list or page shall not be live in an issue: the issue client breaks every mention, link and reference in the body (`inert` in `scripts/watch/issues.ts`).
   - A failure shall change no saved data and shall open one issue per season and market, titled `watch-markets: could not merge the <code> list for <season>`. No second one opens while it is open, and the next clean run closes it.
 - **FR-036.** `scripts/bundle-season.ts` shall copy `extras.json` (when present) and `markets.json` into the app bundle output beside `releases.json`.
 - **FR-037.** The repo shall publish `docs/samples/2026-april-with-de/` holding a real merged `releases.json`, `extras.json`, and season object for 2026 April with the German list, for the apps to use as a test fixture. The live `releases/2026-april/` files are not modified by this step.
@@ -145,10 +149,10 @@ Record Store Day Canada publishes a full list in April. For Black Friday it list
   - `validate.ts` shall fail when the season's `basedOn` differs from the saved lists', or when a release of the core market lacks the based market's code.
 - **FR-049.** `scripts/markets/ca/` shall read recordstoredaycanada.ca: `/record-store-day/<year>` for April and `/black-friday/<year>` for Black Friday. The page gives artist, title, format and cover; the PDF it links gives the label.
   - It shall make one request a day, and a second for the PDF only when the page's records differ from the saved ones or some have no label. It shall never open a record's own page, nor read or keep a description.
-  - It shall throw, which opens an issue and changes nothing, when the page doesn't name its own address, doesn't say how many records it shows, shows another number of them, prints them without artist, title or format, drops its PDF link, or links a PDF without 80% of its records.
+  - It shall throw, which opens an issue and changes nothing, when the page doesn't name its own address, doesn't say how many records it shows, shows another number of them, prints them without artist, title or format, drops its PDF link, links a PDF the script can't use (another site's, or an address with a space or line break in it), or links one without 80% of its records. A relative, `www` or `?v=2` link on their own site is fine.
   - `minRows` is 100 in April and 3 on Black Friday. `minMatchShare` is 0.3 in April. On Black Friday it is 0, since that page may show nothing the US has; the page's address says which event it is. A Black Friday page with more than 60 records is refused as a full list (OQ-8).
   - Its covers shall be used only for extras that no other source has a cover for (`coversAreLastResort`).
-  - The watcher shall skip it unless the repository variable `WATCH_CANADA` is `on`.
+  - Nothing shall request its site, by schedule or by hand, unless the repository variable `WATCH_CANADA` is `on`.
 - **FR-049a.** When several extra markets sell an extra, it shall be printed as the first list that describes it prints it, else as the first list does. Canada's list has no descriptions and barer formats, so adding it changes nothing a German shopper sees.
 
 ### 4.4 Both apps
@@ -382,7 +386,7 @@ export interface MarketAdapter {
   parse(body: Buffer, context: ParseContext): Promise<ParsedMarketList>
   /** This season's minRows, minMatchShare, maxRows and basedOn, where they differ. */
   rules?(seasonId: string): SeasonRules
-  /** Not watched unless this repository variable is `on`. */
+  /** Nothing is fetched from its site unless this repository variable is `on`. */
   optIn?: string
   coversAreLastResort?: true
 }
@@ -457,19 +461,19 @@ Germany's Black Friday list is never merged on its own. Canada's would be, once 
 
 ### Canada: off until switched on
 
-Merging this code starts nothing for Canada: the `markets` job prints `ca: not watched` and sends its site no request.
+Merging this code starts nothing for Canada: the `markets` job prints `ca: not watched`. While `WATCH_CANADA` isn't `on`, no script sends Canada's site a request, for a list, a PDF or a cover: `fetchList` refuses (`scripts/markets/switches.ts`).
 
 - **To start:** `gh variable set WATCH_CANADA --body on`. From the next daily run, Canada follows the steps above, for April and for Black Friday. `WATCH_MARKETS=off` still stops everything.
-- **To stop:** `gh variable delete WATCH_CANADA`. The list already merged stays. To take it out of a season, delete `releases/<season>/markets/ca.json` (not the folder, if Germany is in it), and run `refresh-art` for the season.
-- **By hand:** `ingest-market` with market `ca` and the page's address works whatever the switch says.
-- After a merge, the job downloads Canadian covers for the extras no other source has one for, once each. That is separate from the one or two requests a day.
+- **To stop:** `gh variable delete WATCH_CANADA`. A run already in progress keeps the old value. The list and covers already published stay. For the covers, see [If they withdraw permission](markets.md#if-they-withdraw-permission). To take the list out of a season, delete `releases/<season>/markets/ca.json` (not the folder, if Germany is in it), and run `refresh-art` for the season.
+- **By hand:** `ingest-market` for `ca` with the page's address needs the switch on too (on your own machine, `WATCH_CANADA=on` in front of the command). Re-merging the saved list, and `--from`, fetch nothing and work either way.
+- After a merge, the job downloads Canada's covers for the extras no other source has one for. That is on top of the one or two requests a day. Each is downloaded once. One that fails is tried again after 3 days and after 10 more, then left (FR-030).
 
 ### How to stop it
 
 Stopping only the German job leaves US and UK work running. Don't disable `watch-uk` for this: that stops the UK list too, and a run in progress or waiting turns it back on.
 
 - **Before it merges:** once this is on `main`, run `gh variable set WATCH_MARKETS --body off`. A `watch-uk` run already in progress or waiting may still merge, so check with `gh run list --workflow watch-uk.yml`, and let it finish or cancel it. Nothing German is then published until someone runs `ingest-market`. To resume: `gh variable delete WATCH_MARKETS`.
-- **After it has merged:** set the variable first, and wait until no `watch-uk` or `ingest-market` run is in progress or waiting, or the list is merged again. Then delete `releases/2027-april/markets/` in a commit, and run the `refresh-art` workflow for `2027-april`. It removes `extras.json` and every `markets` field, which puts the season back as it was. `validate` fails on the commit in between; the refresh fixes that. The covers stay in `art/`, unused.
+- **After it has merged:** set the variable first, and wait until no `watch-uk` or `ingest-market` run is in progress or waiting, or the list is merged again. Then delete `releases/2027-april/markets/` in a commit, and run the `refresh-art` workflow for `2027-april`. It removes `extras.json` and every `markets` field, which puts the season back as it was. `validate` fails on the commit in between; the refresh fixes that. The covers stay in `art/`, unused. To delete them too, run `scripts/remove-market-covers.ts de` first: it needs a file in that folder.
 
 ---
 
@@ -520,7 +524,7 @@ Answers from the data-repo build and Todd's decisions of 2026-12-28 are marked *
 | New extras | 264 | 11 |
 | Rows skipped | 0 | 0 |
 | Rows marked "Not RSD exclusive" | 1, matched (Pink Floyd 2CD, on the US list as an exclusive) | 0 |
-| Matches the report asks to check (score under 0.8) | 2, both right | 0 |
+| Matches the report asks to check | 4, all right (2 score under 0.8; 2 have a volume number on one side only) | 1, right (volume number on one side only) |
 | Extras with no cover on the list | 2 | 0 |
 
 April 2026 has no UK list, so its share is of the US list alone.
@@ -574,7 +578,7 @@ A missed match shows one record twice: once from the US list without `de`, once 
 | Matched to the US or UK list | 235 (83%) | 10 (6 on the US list, 4 UK exclusives) |
 | New extras | 47 | 7 |
 | In the PDF but not on the page | 2 | 0 |
-| Matches the report asks to check (score under 0.8) | 1, right | 0 |
+| Matches the report asks to check | 1, right | 0 |
 | Without a label | 6, of which 4 extras | 0 |
 | Sold in Canada in all | 282 | 197: 186 US, 4 UK, 7 extras |
 

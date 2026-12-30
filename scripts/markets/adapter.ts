@@ -70,7 +70,7 @@ export interface MarketAdapter {
   parse(body: Buffer, context: ParseContext): Promise<ParsedMarketList>
   /** Rules for this season where they differ from the ones above. */
   rules?(seasonId: string): SeasonRules
-  /** The daily watcher leaves this market alone unless this repository variable is `on`. */
+  /** Nothing is fetched from this market's site unless this repository variable is `on` (switches.ts). */
   optIn?: string
   /** The organizer lets us use its covers only where no other source has one. */
   coversAreLastResort?: true

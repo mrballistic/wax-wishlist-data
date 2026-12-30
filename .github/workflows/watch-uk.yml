@@ -139,8 +139,8 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          # Canada is watched only once this repository variable is "on". Unset
-          # or anything else, its site gets no request (docs/markets.md).
+          # Canada's site is asked for its list only while this repository
+          # variable is "on". The covers step below needs it for the same reason.
           WATCH_CANADA: ${{ vars.WATCH_CANADA }}
         run: pnpm tsx scripts/watch-markets.ts
 
@@ -162,6 +162,8 @@ jobs:
           DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
           DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
           METABRAINZ_ACCESS_TOKEN: ${{ secrets.METABRAINZ_ACCESS_TOKEN }}
+          # Not "on": no covers from Canada's site.
+          WATCH_CANADA: ${{ vars.WATCH_CANADA }}
         run: pnpm tsx scripts/fill-markets.ts --minutes=30
 
       - name: Validate JSON again

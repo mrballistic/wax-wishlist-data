@@ -8,6 +8,7 @@ import { runArtCascade } from './fetch-art.js'
 import { buildMarkets, writeMarkets } from './markets/apply.js'
 import { fillMarketCovers } from './markets/covers.js'
 import { ADAPTERS } from './markets/index.js'
+import { isOn } from './markets/switches.js'
 import { CurrentSeasonSchema, type Extra, type Release, toRawRelease } from './types.js'
 
 /** Extras per write, so a run that is cut off keeps what it found. */
@@ -18,6 +19,8 @@ export interface FillMarketsDeps {
   covers: typeof fillMarketCovers
   /** Whether a market's covers are for extras no other source has one for. */
   coversAreLastResort: (market: string) => boolean
+  /** False while the market's switch is off: then its site gets no request. */
+  mayFetch: (market: string) => boolean
   art: (opts: { repoRoot: string; seasonId: string; extras: Extra[] }) => Promise<unknown>
   now: () => string
   /** Milliseconds, for the time limit. */
@@ -29,6 +32,10 @@ const defaultDeps: FillMarketsDeps = {
   discogs: enrichDiscogs,
   covers: fillMarketCovers,
   coversAreLastResort: (market) => ADAPTERS.some((a) => a.code === market && a.coversAreLastResort),
+  mayFetch: (market) => {
+    const optIn = ADAPTERS.find((a) => a.code === market)?.optIn
+    return optIn === undefined || isOn(optIn)
+  },
   art: ({ repoRoot, seasonId, extras }) =>
     runArtCascade(extras.map(toRawRelease), {
       artDir: resolve(repoRoot, 'releases', seasonId, 'art'),
@@ -95,15 +102,20 @@ export async function fillMarkets(
 
   // The organizer's own picture beats a search, unless we may use it only when
   // the search finds nothing. Neither replaces a file.
-  const last = built.results.filter((r) => d.coversAreLastResort(r.market))
-  const first = built.results.filter((r) => !last.includes(r))
+  const open = built.results.filter((r) => d.mayFetch(r.market))
+  for (const r of built.results) {
+    if (!open.includes(r)) d.log(`${r.market}: switched off, so no covers from its site`)
+  }
+  const last = open.filter((r) => d.coversAreLastResort(r.market))
+  const first = open.filter((r) => !last.includes(r))
+  const coverOpts = { repoRoot, seasonId, log: d.log, timeUp, now: d.now }
   try {
-    await d.covers(first, { repoRoot, seasonId, log: d.log, timeUp })
+    await d.covers(first, coverOpts)
     for (const batch of batches(extras)) {
       if (timeUp()) break
       await d.art({ repoRoot, seasonId, extras: batch })
     }
-    if (last.length > 0) await d.covers(last, { repoRoot, seasonId, log: d.log, timeUp })
+    if (last.length > 0) await d.covers(last, coverOpts)
   } catch (err) {
     d.log(`art failed: ${message(err)}`)
   }

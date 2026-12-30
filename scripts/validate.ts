@@ -5,6 +5,7 @@ import type { ZodTypeAny } from 'zod'
 
 import { ART_CANDIDATES_FILE, ArtCandidatesSchema } from './art/candidates.js'
 import { DISCOGS_OVERRIDES_FILE, DiscogsOverridesSchema } from './discogs-overrides.js'
+import { coverLogPath, CoverLogSchema } from './markets/cover-log.js'
 import {
   extrasPath,
   loadExtras,
@@ -163,6 +164,7 @@ async function validateReleases(registry: MarketsRegistry | null): Promise<Probl
     if (!info?.isDirectory()) continue
     problems.push(...(await validateOptional(resolve(dir, ART_CANDIDATES_FILE), ArtCandidatesSchema)))
     problems.push(...(await validateOptional(resolve(dir, DISCOGS_OVERRIDES_FILE), DiscogsOverridesSchema)))
+    problems.push(...(await validateOptional(coverLogPath(REPO_ROOT, entry), CoverLogSchema)))
     const releasesPath = resolve(dir, 'releases.json')
     try {
       const raw = await readFile(releasesPath, 'utf8')
