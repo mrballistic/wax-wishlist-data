@@ -46,5 +46,9 @@ describe('workflows that commit data', () => {
     expect(markets).toMatch(/^ {4}needs: watch$/m)
     expect(markets).toMatch(/^ {4}if: \$\{\{ !cancelled\(\) && vars\.WATCH_MARKETS != 'off' \}\}$/m)
     expect(markets).toMatch(/^ {4}continue-on-error: true$/m)
+    // Canada's own switch reaches the watcher, which is off without it.
+    expect(markets).toMatch(
+      /^ {10}WATCH_CANADA: \$\{\{ vars\.WATCH_CANADA \}\}\n {8}run: pnpm tsx scripts\/watch-markets\.ts$/m,
+    )
   })
 })

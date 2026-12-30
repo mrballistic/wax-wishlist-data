@@ -139,6 +139,9 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Canada is watched only once this repository variable is "on". Unset
+          # or anything else, its site gets no request (docs/markets.md).
+          WATCH_CANADA: ${{ vars.WATCH_CANADA }}
         run: pnpm tsx scripts/watch-markets.ts
 
       - name: Validate JSON
