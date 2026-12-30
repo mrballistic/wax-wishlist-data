@@ -3,9 +3,9 @@ title: Privacy Policy – Wax Wishlist
 permalink: /privacy/
 ---
 
-# Privacy Policy – Wax Wishlist
+# Privacy policy.
 
-_Last updated: December 28, 2026_
+_Last updated: December 30, 2026_
 
 **Wax Wishlist collects nothing. Your wishlist, rankings and in-store results stay on your device.**
 
@@ -26,7 +26,7 @@ The App has no account system and no sign-in.
 
 ## 2. What the App downloads
 
-To show each season’s releases, the App downloads the release list and album artwork over HTTPS from public data files hosted on GitHub. It does this when you check for updates, when you download a season, when artwork first appears on screen, and at most once a day when you open the App.
+To show each season’s releases, the App downloads the release list and album artwork over HTTPS from public data files hosted on GitHub. It does this when you check for updates, when you download a season, when artwork first appears on screen, and when you open the App.
 
 These are plain file downloads. Nothing about you or your wishlist is sent with them. Like any web server, GitHub’s servers see your device’s public IP address and the name of the file requested; that information is handled under [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). We do not operate a server, and we never receive or log these requests.
 
