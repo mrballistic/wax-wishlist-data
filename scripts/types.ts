@@ -189,6 +189,15 @@ export const UkRowSchema = z
   .strict()
 export type UkRow = z.infer<typeof UkRowSchema>
 
+/**
+ * Id a record of a country's own used to have → the row it was, and the release in
+ * releases.json that row matches now. Publish reads it to tell a match from a loss.
+ */
+const MovedSchema = z.record(
+  z.object({ row: z.string().min(1), release: z.string().min(1) }).strict(),
+)
+export type Moved = z.infer<typeof MovedSchema>
+
 /** `releases/<season>/uk.json`: the parsed UK list the merge reads. */
 export const UkListSchema = z
   .object({
@@ -197,6 +206,8 @@ export const UkListSchema = z
     etag: z.string().min(1).optional(),
     fetchedAt: z.string().datetime(),
     rows: z.array(UkRowSchema).min(1),
+    /** UK exclusives that the US list has now too. */
+    moved: MovedSchema.optional(),
   })
   .strict()
 export type UkList = z.infer<typeof UkListSchema>
@@ -262,6 +273,8 @@ export const MarketListSchema = z
     ids: z.record(z.string().min(1)).default({}),
     /** Row key in the overrides file → that row's key now, when the list has corrected its format since. */
     renamed: z.record(z.string().min(1)).optional(),
+    /** Extras this list used to have that are main releases now. */
+    moved: MovedSchema.optional(),
   })
   .strict()
 export type MarketList = z.infer<typeof MarketListSchema>
