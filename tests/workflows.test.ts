@@ -59,3 +59,19 @@ describe('workflows that commit data', () => {
     expect(byHand).toMatch(/^ {6}WATCH_CANADA: \$\{\{ vars\.WATCH_CANADA \}\}$/m)
   })
 })
+
+describe('find-barcodes', () => {
+  const text = workflows.find((w) => w.name === 'find-barcodes.yml')?.text ?? ''
+
+  it('is started by hand, can write nothing, and gives the key to one step', () => {
+    expect(/^on:\n((?: .*\n|\n)+)/m.exec(text)?.[1]).toMatch(/^ {2}workflow_dispatch:/)
+    expect(text).not.toMatch(/schedule:|push:|pull_request|: write/)
+    expect(text).toMatch(/^permissions:\n {2}contents: read\n\n/m)
+    expect(text).toMatch(/persist-credentials: false/)
+    expect(text).not.toMatch(/git (?:commit|push)|gh /)
+    const steps = text.split(/^ {6}- /m)
+    const withKey = steps.filter((s) => s.includes('secrets.'))
+    expect(withKey).toHaveLength(1)
+    expect(withKey[0]).toMatch(/^name: Look for barcodes\n/)
+  })
+})

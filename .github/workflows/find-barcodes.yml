@@ -1,0 +1,63 @@
+name: find-barcodes
+
+# Look for barcodes the official record pages don't have, and write a report.
+# Started by hand only. It can't change anything: it has read access, commits
+# nothing, and the report is an artifact of the run. A person reads it and adds
+# what they approve to releases/<season-id>/reviewed-barcodes.json
+# (docs/barcodes.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      season-id:
+        description: 'Season id (e.g. 2026-november); blank = every season'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check input
+        env:
+          SEASON_ID: ${{ inputs.season-id }}
+        run: |
+          [[ -z "$SEASON_ID" || "$SEASON_ID" =~ ^[0-9]{4}-(april|november)$ ]] || { echo "Invalid season id"; exit 1; }
+
+      - name: Look for barcodes
+        env:
+          SEASON_ID: ${{ inputs.season-id }}
+          DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
+          DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
+        run: |
+          args=(--out=barcode-report)
+          if [ -n "$SEASON_ID" ]; then args+=("$SEASON_ID"); fi
+          pnpm tsx scripts/find-barcodes.ts "${args[@]}"
+
+      - name: Keep the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: barcode-report
+          path: barcode-report/
+          if-no-files-found: error
+          retention-days: 30
