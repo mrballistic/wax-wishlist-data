@@ -616,3 +616,7 @@ outcome. Without Discogs credentials an anonymous MusicBrainz pass is slow
 ## License
 
 See repository license metadata.
+
+## Credits
+
+This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.
