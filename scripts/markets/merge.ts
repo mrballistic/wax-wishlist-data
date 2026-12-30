@@ -5,13 +5,14 @@ import {
   type MarketOverrides,
   type MarketRow,
   NOT_EXCLUSIVE,
+  type Region,
   type Release,
 } from '../types.js'
 import { displayArtist, matchUk, scorePair } from '../uk/merge.js'
 
 import type { SkippedRow } from './adapter.js'
 import { correctedKeys, marketRowKey, recordSlug } from './revision.js'
-import { orderMarkets } from './stamp.js'
+import { coreMarkets, orderMarkets } from './stamp.js'
 
 export { marketRowKey }
 
@@ -46,6 +47,8 @@ export interface NearMiss {
 
 export interface MarketMergeResult {
   market: string
+  /** The core market whose list this one adds to, and how many releases that brings. */
+  basedOn?: { market: Region; releases: number }
   /** Rows on the list, before any were left out. */
   rows: number
   /** Rows matched to releases.json. */
@@ -72,6 +75,7 @@ export interface MarketsMerge {
   results: MarketMergeResult[]
 }
 
+const UNKNOWN_LABEL = 'Unknown'
 const NO_UK_OVERRIDES = { match: {}, ukOnly: [] }
 /**
  * An unmatched pair worth a human look: clearly the same artist, or the same
@@ -136,6 +140,20 @@ function followRows({ list, overrides, previousRows }: MarketInput): {
   }
 }
 
+/** What an extra shows of a list's row. */
+const printed = (
+  row: MarketRow,
+): Pick<Extra, 'artist' | 'title' | 'label' | 'format' | 'description'> => ({
+  artist: displayArtist(row.artist),
+  title: row.title,
+  label: row.label || UNKNOWN_LABEL,
+  format: row.format,
+  description: row.description ?? '',
+})
+
+const soldInBase = (core: Release[], base: Region): Release[] =>
+  core.filter((r) => coreMarkets(r).includes(base))
+
 /** `slug`, then `slug-<market>`, then `slug-<market>-2`, … until it's free. */
 function freeId(base: string, market: string, taken: (id: string) => boolean): string {
   if (!taken(base)) return base
@@ -198,7 +216,11 @@ export function mergeMarkets(
       match: corePins,
       ukOnly: [...overrides.marketOnly, ...extraPins].filter((k) => byKey.has(k)),
     })
-    for (const m of matched.matches) soldIn.set(m.usId, [...(soldIn.get(m.usId) ?? []), market])
+    const here = new Set(matched.matches.map((m) => m.usId))
+    if (list.basedOn) {
+      for (const r of soldInBase(core, list.basedOn)) here.add(r.id)
+    }
+    for (const id of here) soldIn.set(id, [...(soldIn.get(id) ?? []), market])
 
     const ids: Record<string, string> = {}
     const claimed = new Set<string>()
@@ -210,18 +232,22 @@ export function mergeMarkets(
         existing.markets = orderMarkets([...existing.markets, market])
         // One market's exclusive is an exclusive, whatever another calls it.
         if (!rowOf(key).notExclusive) existing.category = 'exclusive'
+        // Canada's list comes before Germany's but says less: no description, a
+        // bare "LP". A list that describes the record prints it for both, so
+        // adding a market doesn't take detail away from another's shoppers.
+        if (existing.description === '' && rowOf(key).description) {
+          Object.assign(existing, printed(rowOf(key)))
+        } else if (existing.label === UNKNOWN_LABEL) {
+          existing.label = printed(rowOf(key)).label
+        }
         return
       }
       const row = rowOf(key)
       const before = previous.get(id)
       extras.set(id, {
         id,
-        artist: displayArtist(row.artist),
-        title: row.title,
-        label: row.label || 'Unknown',
-        format: row.format,
+        ...printed(row),
         category: row.notExclusive ? NOT_EXCLUSIVE : 'exclusive',
-        description: row.description || before?.description || '',
         discogsMasterId: before?.discogsMasterId ?? null,
         artFilename: `${id}.jpg`,
         quantity: null,
@@ -281,6 +307,9 @@ export function mergeMarkets(
     const missed = core.filter((r) => !matchedIds.has(r.id) && !VARIOUS.test(r.artist))
     results.push({
       market,
+      ...(list.basedOn
+        ? { basedOn: { market: list.basedOn, releases: soldInBase(core, list.basedOn).length } }
+        : {}),
       rows: list.rows.length,
       matches: matched.matches.map(toMatch),
       extras: extraKeys.map((key) => {
@@ -312,6 +341,9 @@ export function mergeMarkets(
     lists.push(saved)
   }
 
+  for (const extra of extras.values()) {
+    extra.description ||= previous.get(extra.id)?.description ?? ''
+  }
   return { extras: [...extras.values()], soldIn, lists, results }
 }
 
@@ -340,6 +372,12 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
     `${result.rows} rows: ${result.matches.length} on the US or UK list (${percent(matchShare(result))}), ` +
       `${result.extras.length} extras (${fresh} new), ${result.skipped.length} skipped.`,
     '',
+    ...(result.basedOn
+      ? [
+          `This list adds to the ${result.basedOn.market} list: all ${result.basedOn.releases} releases there are marked as sold in ${result.market} too.`,
+          '',
+        ]
+      : []),
     ...(both + only > 0
       ? [`Marked not exclusive: ${both + only} (${both} matched, ${only} extras).`, '']
       : []),

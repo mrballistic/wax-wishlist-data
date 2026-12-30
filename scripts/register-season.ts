@@ -131,11 +131,11 @@ export async function registerSeason(
   const existingIdx = seasons.findIndex((s) => s.id === seasonId)
   const existingStatus = existingIdx >= 0 ? seasons[existingIdx]?.status : undefined
   const status: Season['status'] = existingStatus ?? 'upcoming'
-  const { markets, extrasUrl } = seasons[existingIdx] ?? {}
+  const { markets, extrasUrl, basedOn } = seasons[existingIdx] ?? {}
   const entry: Season = {
     ...buildSeason(seasonId, date, label, status),
     // Set by the markets merge; a re-ingest of the US list doesn't change them.
-    ...(markets && extrasUrl ? { markets, extrasUrl } : {}),
+    ...(markets && extrasUrl ? { markets, extrasUrl, ...(basedOn ? { basedOn } : {}) } : {}),
   }
 
   let next: Season[]

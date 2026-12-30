@@ -7,6 +7,7 @@ import { enrichDiscogs } from './enrich-discogs.js'
 import { runArtCascade } from './fetch-art.js'
 import { buildMarkets, writeMarkets } from './markets/apply.js'
 import { fillMarketCovers } from './markets/covers.js'
+import { ADAPTERS } from './markets/index.js'
 import { CurrentSeasonSchema, type Extra, type Release, toRawRelease } from './types.js'
 
 /** Extras per write, so a run that is cut off keeps what it found. */
@@ -15,6 +16,8 @@ const BATCH = 20
 export interface FillMarketsDeps {
   discogs: (releases: Release[]) => Promise<Release[]>
   covers: typeof fillMarketCovers
+  /** Whether a market's covers are for extras no other source has one for. */
+  coversAreLastResort: (market: string) => boolean
   art: (opts: { repoRoot: string; seasonId: string; extras: Extra[] }) => Promise<unknown>
   now: () => string
   /** Milliseconds, for the time limit. */
@@ -25,6 +28,7 @@ export interface FillMarketsDeps {
 const defaultDeps: FillMarketsDeps = {
   discogs: enrichDiscogs,
   covers: fillMarketCovers,
+  coversAreLastResort: (market) => ADAPTERS.some((a) => a.code === market && a.coversAreLastResort),
   art: ({ repoRoot, seasonId, extras }) =>
     runArtCascade(extras.map(toRawRelease), {
       artDir: resolve(repoRoot, 'releases', seasonId, 'art'),
@@ -89,13 +93,17 @@ export async function fillMarkets(
     d.log(`discogs lookup failed: ${message(err)}`)
   }
 
-  // The organizer's own picture beats a search. Neither replaces a file.
+  // The organizer's own picture beats a search, unless we may use it only when
+  // the search finds nothing. Neither replaces a file.
+  const last = built.results.filter((r) => d.coversAreLastResort(r.market))
+  const first = built.results.filter((r) => !last.includes(r))
   try {
-    await d.covers(built.results, { repoRoot, seasonId, log: d.log, timeUp })
+    await d.covers(first, { repoRoot, seasonId, log: d.log, timeUp })
     for (const batch of batches(extras)) {
       if (timeUp()) break
       await d.art({ repoRoot, seasonId, extras: batch })
     }
+    if (last.length > 0) await d.covers(last, { repoRoot, seasonId, log: d.log, timeUp })
   } catch (err) {
     d.log(`art failed: ${message(err)}`)
   }

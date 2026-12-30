@@ -84,6 +84,22 @@ describe('fillMarkets', () => {
     expect(new Set(ids)).toEqual(new Set((await extras()).map((r) => r.id)))
   })
 
+  it('takes covers we may use only as a last resort after the cascade', async () => {
+    await merge()
+    const d = deps()
+    await fillMarkets(
+      { repoRoot: repo, seasonId: SEASON },
+      { ...d, coversAreLastResort: () => true },
+    )
+    const markets = (d.covers.mock.calls as unknown as [MarketMergeResult[]][]).map(([rs]) =>
+      rs.map((r) => r.market),
+    )
+    expect(markets).toEqual([[], ['de']])
+    expect(d.covers.mock.invocationCallOrder[1]).toBeGreaterThan(
+      d.art.mock.invocationCallOrder.at(-1) ?? Infinity,
+    )
+  })
+
   it('keeps earlier batches when Discogs fails, and still does the covers', async () => {
     await merge()
     const d = deps()

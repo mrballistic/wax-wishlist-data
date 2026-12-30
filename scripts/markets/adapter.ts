@@ -1,4 +1,6 @@
-import type { MarketRow } from '../types.js'
+import type { MarketRow, Region } from '../types.js'
+
+import type { FetchedList } from './fetch.js'
 
 /** Where a market's list for a season is. */
 export interface MarketListLink {
@@ -28,6 +30,28 @@ export interface ParsedMarketList {
   skipped: SkippedRow[]
 }
 
+/** What `parse` may use besides the list itself. */
+export interface ParseContext {
+  seasonId: string
+  /** The rows saved from this list last time, if any. */
+  saved?: MarketRow[] | undefined
+  /** Fetch a second file the list links to; null when it isn't there. */
+  fetchMore: (url: string) => Promise<Pick<FetchedList, 'body'> | null>
+}
+
+/** What is different about one season's list. */
+export interface SeasonRules {
+  minRows?: number
+  minMatchShare?: number
+  /** More rows than this means the list isn't what `basedOn` takes it for. */
+  maxRows?: number
+  /**
+   * The list only adds to this core market's: everything sold there counts as
+   * sold here too, and the apps say that not all of it may arrive.
+   */
+  basedOn?: Region
+}
+
 /**
  * One extra market's source. `parse` hands back rows in this repo's house
  * style (see docs/markets.md): artists in natural order and case, no event
@@ -43,5 +67,11 @@ export interface MarketAdapter {
   /** The list for this season, or why there is none to read. Throws when the source can't be reached. */
   discover(seasonId: string, fetchImpl?: typeof fetch): Promise<MarketListLink | MarketListMissing>
   /** Throws when the source doesn't look as expected. */
-  parse(body: Buffer): Promise<ParsedMarketList>
+  parse(body: Buffer, context: ParseContext): Promise<ParsedMarketList>
+  /** Rules for this season where they differ from the ones above. */
+  rules?(seasonId: string): SeasonRules
+  /** The daily watcher leaves this market alone unless this repository variable is `on`. */
+  optIn?: string
+  /** The organizer lets us use its covers only where no other source has one. */
+  coversAreLastResort?: true
 }

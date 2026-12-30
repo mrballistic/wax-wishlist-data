@@ -17,6 +17,7 @@ import { checkRegistry, checkSeasonMarkets, MARKETS_FILE } from './markets/regis
 import { RSD_EVENTS_FILE, RsdEventsSchema } from './rsd/site-index.js'
 import {
   CurrentSeasonSchema,
+  type MarketList,
   type MarketsRegistry,
   MarketsRegistrySchema,
   type Release,
@@ -111,9 +112,10 @@ async function validateMarkets(
   try {
     const seasons: SeasonsList = SeasonsListSchema.parse(JSON.parse(await readFile(SEASONS_PATH, 'utf8')))
     const current = CurrentSeasonSchema.parse(JSON.parse(await readFile(CURRENT_PATH, 'utf8')))
-    const lists = await savedMarketCodes(REPO_ROOT, seasonId)
-    for (const code of lists) {
-      await loadMarketList(REPO_ROOT, seasonId, code)
+    const lists: MarketList[] = []
+    for (const code of await savedMarketCodes(REPO_ROOT, seasonId)) {
+      const list = await loadMarketList(REPO_ROOT, seasonId, code)
+      if (list) lists.push(list)
       await loadMarketOverrides(REPO_ROOT, seasonId, code)
     }
     const season = seasons.find((s) => s.id === seasonId)
@@ -130,7 +132,8 @@ async function validateMarkets(
     )
     if (
       current.id === seasonId &&
-      `${current.markets}|${current.extrasUrl}` !== `${season?.markets}|${season?.extrasUrl}`
+      JSON.stringify([current.markets, current.extrasUrl, current.basedOn]) !==
+        JSON.stringify([season?.markets, season?.extrasUrl, season?.basedOn])
     ) {
       messages.push('current.json and seasons.json disagree about its markets')
     }

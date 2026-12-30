@@ -3,6 +3,7 @@
   "markets": [
     { "code": "us", "countries": ["US"] },
     { "code": "uk", "countries": ["GB", "IM", "JE", "GG", "IE"] },
-    { "code": "de", "countries": ["DE", "AT", "CH"] }
+    { "code": "de", "countries": ["DE", "AT", "CH"] },
+    { "code": "ca", "countries": ["CA"] }
   ]
 }

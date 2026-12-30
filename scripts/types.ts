@@ -13,10 +13,25 @@ const seasonMarketFields = {
   markets: z.array(MarketCodeSchema).min(1).optional(),
   /** Absolute URL of the season's extras.json. */
   extrasUrl: z.string().url().optional(),
+  /**
+   * Markets whose list this season is another market's plus their own extras,
+   * and which market's: `{ "ca": "us" }`. The releases' `markets` already say
+   * so; this tells the apps to add that not every record may arrive there.
+   */
+  basedOn: z
+    .record(MarketCodeSchema, z.enum(['us', 'uk']))
+    .refine((m) => Object.keys(m).length > 0, 'basedOn must not be empty')
+    .optional(),
 }
-const marketFieldsTogether = (s: { markets?: unknown; extrasUrl?: unknown }): boolean =>
-  (s.markets === undefined) === (s.extrasUrl === undefined)
-const MARKET_FIELDS_MESSAGE = 'markets and extrasUrl must both be present or both be absent'
+const marketFieldsTogether = (s: {
+  markets?: unknown
+  extrasUrl?: unknown
+  basedOn?: unknown
+}): boolean =>
+  (s.markets === undefined) === (s.extrasUrl === undefined) &&
+  (s.basedOn === undefined || s.markets !== undefined)
+const MARKET_FIELDS_MESSAGE =
+  'markets and extrasUrl must both be present or both be absent, and basedOn needs them'
 
 /**
  * Season status, mirrored from the iOS app's CurrentSeasonDTO.status field.
@@ -240,6 +255,8 @@ export const MarketListSchema = z
     /** The list's ETag when the server sends one. */
     etag: z.string().min(1).optional(),
     fetchedAt: z.string().datetime(),
+    /** The core market whose list this one adds to. Absent for a list that is complete in itself. */
+    basedOn: RegionSchema.optional(),
     rows: z.array(MarketRowSchema).min(1),
     /** Row key → id in extras.json, so ids survive re-merges. */
     ids: z.record(z.string().min(1)).default({}),

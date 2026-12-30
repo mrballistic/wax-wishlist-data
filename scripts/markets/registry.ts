@@ -1,4 +1,10 @@
-import { type MarketsRegistry, NOT_EXCLUSIVE, type Release, type Season } from '../types.js'
+import {
+  type MarketList,
+  type MarketsRegistry,
+  NOT_EXCLUSIVE,
+  type Release,
+  type Season,
+} from '../types.js'
 
 import { CORE_MARKETS, coreMarkets, orderMarkets } from './stamp.js'
 
@@ -32,8 +38,8 @@ export interface SeasonFiles {
   /** Null when the season has no extras.json. */
   extras: Release[] | null
   hasUk: boolean
-  /** Codes with a saved markets/<code>.json. */
-  lists: string[]
+  /** The saved markets/<code>.json files. */
+  lists: Pick<MarketList, 'market' | 'basedOn'>[]
 }
 
 /**
@@ -42,7 +48,8 @@ export interface SeasonFiles {
  * without market data or entirely with it.
  */
 export function checkSeasonMarkets(files: SeasonFiles, registry: MarketsRegistry): string[] {
-  const { season, releases, extras, hasUk, lists } = files
+  const { season, releases, extras, hasUk } = files
+  const lists = files.lists.map((l) => l.market)
   const problems = releases
     .filter((r) => r.category === NOT_EXCLUSIVE)
     .map((r) => `releases.json: ${r.id} is ${NOT_EXCLUSIVE}, which only extras can be`)
@@ -59,6 +66,22 @@ export function checkSeasonMarkets(files: SeasonFiles, registry: MarketsRegistry
   if (!season) problems.push('has market lists but isn’t in seasons.json')
   else if (!same(season.markets ?? [], expected)) {
     problems.push(`markets is [${season.markets ?? ''}], expected [${expected}]`)
+  }
+  const based = files.lists.flatMap((l) => (l.basedOn ? [{ ...l, base: l.basedOn }] : []))
+  const want = based.map((l) => `${l.market}: ${l.base}`).sort()
+  const have = Object.entries(season?.basedOn ?? {})
+    .map(([market, base]) => `${market}: ${base}`)
+    .sort()
+  if (season && !same(have, want)) problems.push(`basedOn is {${have}}, expected {${want}}`)
+  for (const { market, base } of based) {
+    const without = releases.find(
+      (r) => coreMarkets(r).includes(base) && !r.markets?.includes(market),
+    )
+    if (without) {
+      problems.push(
+        `releases.json: ${without.id} is in ${base} but not in ${market}, whose list is based on it`,
+      )
+    }
   }
   const published = new Set(registry.markets.map((m) => m.code))
   for (const code of expected) {

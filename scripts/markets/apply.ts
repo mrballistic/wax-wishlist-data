@@ -25,7 +25,7 @@ import {
   writeMarketList,
 } from './files.js'
 import { type MarketInput, type MarketMergeResult, mergeMarkets } from './merge.js'
-import { orderMarkets, stampReleases, stampSeason } from './stamp.js'
+import { orderMarkets, type SeasonMarketFields, stampReleases, stampSeason } from './stamp.js'
 
 export interface BuiltMarkets {
   /** releases.json, stamped with `markets` (or cleared of it). */
@@ -35,7 +35,7 @@ export interface BuiltMarkets {
   lists: MarketList[]
   results: MarketMergeResult[]
   /** The season object's market fields, or null for a season without any. */
-  season: { markets: string[]; extrasUrl: string } | null
+  season: SeasonMarketFields | null
 }
 
 /**
@@ -78,6 +78,9 @@ export async function buildMarkets(
   }
   const merged = mergeMarkets(releases, inputs, (await loadExtras(repoRoot, seasonId)) ?? [])
   const hasUk = (await readText(ukListPath(repoRoot, seasonId))) !== null
+  const basedOn = Object.fromEntries(
+    merged.lists.flatMap((l) => (l.basedOn ? [[l.market, l.basedOn]] : [])),
+  )
   return {
     releases: stampReleases(releases, merged.soldIn),
     extras: merged.extras,
@@ -86,6 +89,7 @@ export async function buildMarkets(
     season: {
       markets: orderMarkets(['us', ...(hasUk ? ['uk'] : []), ...codes]),
       extrasUrl: `${RAW_BASE}/${seasonId}/${EXTRAS_FILE}`,
+      ...(Object.keys(basedOn).length > 0 ? { basedOn } : {}),
     },
   }
 }
@@ -132,9 +136,10 @@ export async function writeMarkets(
   }
   for (const list of built.lists) await writeMarketList(repoRoot, seasonId, list)
 
-  const fields = (s: { markets?: unknown; extrasUrl?: unknown } | null): unknown[] => [
+  const fields = (s: Partial<SeasonMarketFields> | null): unknown[] => [
     s?.markets ?? null,
     s?.extrasUrl ?? null,
+    s?.basedOn ?? null,
   ]
   if (season && !same(fields(season), fields(built.season))) {
     await writeSeasons(

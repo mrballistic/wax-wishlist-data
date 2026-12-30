@@ -39,6 +39,7 @@ describe('markets.json', () => {
       us: ['US'],
       uk: ['GB', 'IM', 'JE', 'GG', 'IE'],
       de: ['DE', 'AT', 'CH'],
+      ca: ['CA'],
     })
     for (const { code } of ADAPTERS) expect(countries).toHaveProperty(code)
   })
@@ -59,7 +60,7 @@ describe('markets.json', () => {
 
   it('names the adapters there are when asked for another', () => {
     expect(adapterFor('de').code).toBe('de')
-    expect(() => adapterFor('fr')).toThrow(/No adapter for market "fr" \(have: de\)/)
+    expect(() => adapterFor('fr')).toThrow(/No adapter for market "fr" \(have: ca, de\)/)
   })
 })
 
@@ -95,7 +96,7 @@ describe('checkSeasonMarkets', () => {
     ],
     extras: [extra()],
     hasUk: true,
-    lists: ['de'],
+    lists: [{ market: 'de' }],
   }
   const check = (over: Partial<SeasonFiles>): string =>
     checkSeasonMarkets({ ...good, ...over }, REGISTRY).join('\n')
@@ -130,7 +131,11 @@ describe('checkSeasonMarkets', () => {
   it.each<[string, Partial<SeasonFiles>, RegExp]>([
     ['season not registered', { season: undefined }, /isn’t in seasons.json/],
     ['season markets wrong', { hasUk: false }, /markets is \[us,uk,de\], expected \[us,de\]/],
-    ['market not in registry', { lists: ['de', 'fr'] }, /market fr isn’t in markets.json/],
+    [
+      'market not in registry',
+      { lists: [{ market: 'de' }, { market: 'fr' }] },
+      /market fr isn’t in markets.json/,
+    ],
     ['no extras.json', { extras: null }, /no extras.json/],
     ['release without markets', { releases: [release()] }, /releases.json: a has no markets/],
     [
@@ -183,7 +188,7 @@ describe('the published samples', () => {
       releases: ReleaseListSchema.parse(await sample(dir, 'releases.json')),
       extras: ExtraListSchema.parse(await sample(dir, 'extras.json')),
       hasUk,
-      lists: ['de'],
+      lists: [{ market: 'de' }],
     }
     expect(checkSeasonMarkets(files, REGISTRY)).toEqual([])
     expect(files.extras.length).toBeGreaterThan(0)

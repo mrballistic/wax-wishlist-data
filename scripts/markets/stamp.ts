@@ -1,4 +1,4 @@
-import type { Release, Season } from '../types.js'
+import type { Region, Release, Season } from '../types.js'
 
 /** Markets whose releases live in releases.json. Every other market is an extra market. */
 export const CORE_MARKETS: readonly string[] = ['us', 'uk']
@@ -36,13 +36,18 @@ export function stampReleases(
   })
 }
 
+/** What an extra market adds to the season object. */
+export interface SeasonMarketFields {
+  markets: string[]
+  extrasUrl: string
+  basedOn?: Record<string, Region>
+}
+
 /** The season object with its market fields set, or removed when `fields` is null. */
-export function stampSeason<T extends Season>(
-  season: T,
-  fields: { markets: string[]; extrasUrl: string } | null,
-): T {
+export function stampSeason<T extends Season>(season: T, fields: SeasonMarketFields | null): T {
   const bare = { ...season }
   delete bare.markets
   delete bare.extrasUrl
+  delete bare.basedOn
   return { ...bare, ...fields }
 }

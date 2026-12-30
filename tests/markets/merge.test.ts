@@ -58,6 +58,41 @@ const CORE = [
 ]
 
 describe('mergeMarkets', () => {
+  it('prints a shared extra from the list that describes it, whichever comes first', () => {
+    const ca = input('ca', [row('Falco', 'Emotional', { label: '', format: 'LP' })])
+    const de = input('de', [
+      row('Falco', 'Emotional (Live)', { format: 'LP, 140g, Gold', description: 'Aus Wien' }),
+    ])
+    const { extras } = mergeMarkets(CORE, [ca, de])
+    expect(extras).toMatchObject([
+      {
+        id: 'falco-emotional',
+        title: 'Emotional (Live)',
+        label: 'Lab',
+        format: 'LP, 140g, Gold',
+        description: 'Aus Wien',
+        markets: ['ca', 'de'],
+      },
+    ])
+    // With no description anywhere, only a missing label is filled in.
+    const plain = input('de', [row('Falco', 'Emotional (Live)', { format: 'LP Gold' })])
+    expect(mergeMarkets(CORE, [ca, plain]).extras).toMatchObject([
+      { title: 'Emotional', label: 'Lab', format: 'LP', description: '' },
+    ])
+  })
+
+  it('adding Canada to a season changes nothing Germany’s shoppers see', () => {
+    const de = input('de', [
+      row('Falco', 'Emotional (Live)', { format: 'LP Gold', description: 'Aus Wien' }),
+    ])
+    const before = mergeMarkets(CORE, [de])
+    const ca = input('ca', [row('Falco', 'Emotional', { label: '' }), row('Garolou', 'Garolou')])
+    const saved = { ...de, list: before.lists[0] as MarketList }
+    const { extras } = mergeMarkets(CORE, [saved, ca], before.extras)
+    const falco = extras.find((e) => e.markets.includes('de'))
+    expect(falco).toEqual({ ...before.extras[0], markets: ['ca', 'de'] })
+  })
+
   it('matches rows to US and UK releases, and makes extras of the rest', () => {
     const m = mergeMarkets(CORE, [
       input('de', [

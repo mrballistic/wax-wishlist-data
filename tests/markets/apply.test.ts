@@ -150,7 +150,10 @@ describe('a merged season', () => {
       JSON.parse(await readFile(join(REPO_ROOT, 'markets.json'), 'utf8')),
     )
     expect(
-      checkSeasonMarkets({ season, releases, extras, hasUk: false, lists: ['de'] }, registry),
+      checkSeasonMarkets(
+        { season, releases, extras, hasUk: false, lists: [{ market: 'de' }] },
+        registry,
+      ),
     ).toEqual([])
     // No region code other than us/uk, in any file (FR-008).
     for (const r of releases) expect(r.regions ?? []).not.toContain('de')

@@ -1,10 +1,10 @@
-import { appendFile, readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 
 import { applyDiscogsOverrides, loadDiscogsOverrides } from './discogs-overrides.js'
 import type { MarketAdapter, SkippedRow } from './markets/adapter.js'
 import { buildMarkets, writeMarkets } from './markets/apply.js'
-import { fetchList } from './markets/fetch.js'
+import { type FetchedList, fetchList } from './markets/fetch.js'
 import { loadMarketList } from './markets/files.js'
 import { adapterFor } from './markets/index.js'
 import { formatMarketReport, type MarketMergeResult, matchShare } from './markets/merge.js'
@@ -23,7 +23,7 @@ export class MarketRevisionError extends Error {
 
 export interface IngestMarketDeps {
   adapter: (code: string) => MarketAdapter
-  fetchList: (url: string) => Promise<{ body: Buffer; etag: string | null } | null>
+  fetchList: (url: string) => Promise<Omit<FetchedList, 'url'> | null>
   now: () => string
   log: (line: string) => void
 }
@@ -73,6 +73,11 @@ export async function ingestMarket(
   const d = { ...defaultDeps, ...deps }
   const { repoRoot, seasonId, market } = opts
   const adapter = d.adapter(market)
+  const rules = {
+    minRows: adapter.minRows,
+    minMatchShare: adapter.minMatchShare,
+    ...adapter.rules?.(seasonId),
+  }
   const saved = await loadMarketList(repoRoot, seasonId, market)
 
   let incoming: MarketList | undefined
@@ -82,10 +87,20 @@ export async function ingestMarket(
       ? { body: opts.body, etag: opts.etag ?? null }
       : await d.fetchList(opts.listUrl)
     if (!fetched) throw new Error(`HTTP 404 fetching ${opts.listUrl}`)
-    const parsed = await adapter.parse(fetched.body)
-    if (parsed.rows.length < adapter.minRows) {
+    const parsed = await adapter.parse(fetched.body, {
+      seasonId,
+      saved: saved?.rows,
+      fetchMore: d.fetchList,
+    })
+    if (parsed.rows.length < rules.minRows) {
       throw new Error(
-        `Parsed only ${parsed.rows.length} rows from ${opts.listUrl} (expected at least ${adapter.minRows}); nothing written.`,
+        `Parsed only ${parsed.rows.length} rows from ${opts.listUrl} (expected at least ${rules.minRows}); nothing written.`,
+      )
+    }
+    if (rules.maxRows !== undefined && parsed.rows.length > rules.maxRows) {
+      throw new Error(
+        `${opts.listUrl} has ${parsed.rows.length} rows (expected at most ${rules.maxRows}): it looks like a full list, ` +
+          `not additions to the ${rules.basedOn} one; nothing written. If it is, change the ${market} adapter’s rules for ${seasonId}.`,
       )
     }
     if (opts.onlyIfChanged && saved && JSON.stringify(saved.rows) === JSON.stringify(parsed.rows)) {
@@ -108,6 +123,7 @@ export async function ingestMarket(
       sourceUrl: opts.listUrl,
       ...(fetched.etag ? { etag: fetched.etag } : {}),
       fetchedAt: d.now(),
+      ...(rules.basedOn ? { basedOn: rules.basedOn } : {}),
       rows: parsed.rows,
       ids: {},
     }
@@ -128,10 +144,10 @@ export async function ingestMarket(
   )
 
   const share = matchShare(result)
-  if (incoming && share < adapter.minMatchShare) {
+  if (incoming && share < rules.minMatchShare) {
     throw new MarketListMismatchError(
       `Only ${result.matches.length} of ${result.matches.length + result.extras.length} ${market} rows match ${seasonId}'s list ` +
-        `(${Math.round(share * 100)}%, need ${adapter.minMatchShare * 100}%): probably another event's list; nothing written.`,
+        `(${Math.round(share * 100)}%, need ${rules.minMatchShare * 100}%): probably another event's list; nothing written.`,
     )
   }
   if (opts.dryRun) return { kind: 'merged', result }
@@ -145,11 +161,42 @@ export async function ingestMarket(
 }
 
 const USAGE =
-  'Usage: pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [<list-url>] [--from=<saved copy of the list>] [--dry-run] [--allow-removals]'
+  'Usage: pnpm tsx scripts/ingest-market.ts <season-id> <market-code> [<list-url>] [--from=<saved copy of the list>] [--save=<folder for what it fetches>] [--dry-run] [--allow-removals]'
+
+/** `…/black-friday/2026/list.pdf` → `black-friday-2026-list.pdf`; a page gets `.html`. */
+const fileFor = (url: string): string => {
+  const name = new URL(url).pathname.split('/').filter(Boolean).join('-') || 'index'
+  return /\.\w{3,4}$/.test(name) ? name : `${name}.html`
+}
+
+/** `fetchList`, keeping a copy of each answer in `dir`. */
+export function savingFetch(
+  dir: string,
+  fetchOne: IngestMarketDeps['fetchList'] = (url) => fetchList(url),
+): IngestMarketDeps['fetchList'] {
+  return async (url) => {
+    const got = await fetchOne(url)
+    console.log(`fetched ${url}: ${got ? `${got.body.length} bytes` : 'HTTP 404'}`)
+    if (got) {
+      await mkdir(dir, { recursive: true })
+      await writeFile(resolve(dir, fileFor(url)), got.body)
+    }
+    return got
+  }
+}
+
+/** Reads what `savingFetch` kept, and fetches nothing. A file that isn't there counts as not found. */
+export function savedFetch(dir: string): IngestMarketDeps['fetchList'] {
+  return async (url) => {
+    const body = await readFile(resolve(dir, fileFor(url))).catch(() => null)
+    return body && { body, etag: null }
+  }
+}
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2)
   const from = argv.find((a) => a.startsWith('--from='))?.slice('--from='.length)
+  const save = argv.find((a) => a.startsWith('--save='))?.slice('--save='.length)
   const [seasonId, market, listUrl] = argv.filter((a) => !a.startsWith('--'))
   if (
     !seasonId ||
@@ -161,15 +208,23 @@ async function main(): Promise<void> {
     process.exit(1)
     return
   }
-  const { result } = await ingestMarket({
-    repoRoot: resolve(process.cwd()),
-    seasonId,
-    market,
-    listUrl,
-    body: from ? await readFile(resolve(from)) : undefined,
-    dryRun: argv.includes('--dry-run'),
-    allowRemovals: argv.includes('--allow-removals'),
-  })
+  const { result } = await ingestMarket(
+    {
+      repoRoot: resolve(process.cwd()),
+      seasonId,
+      market,
+      listUrl,
+      body: from ? await readFile(resolve(from)) : undefined,
+      dryRun: argv.includes('--dry-run'),
+      allowRemovals: argv.includes('--allow-removals'),
+    },
+    // With --from, nothing is fetched: a second file has to be beside the first.
+    from
+      ? { fetchList: savedFetch(dirname(resolve(from))) }
+      : save
+        ? { fetchList: savingFetch(resolve(save)) }
+        : {},
+  )
   if (!result) return
   const report = formatMarketReport(result, seasonId)
   console.log(report)

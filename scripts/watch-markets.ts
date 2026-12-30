@@ -29,6 +29,12 @@ export type WatchMarketsOutcome =
   | { kind: 'no-us-list'; seasonId: string }
   | { kind: 'checked'; seasonId: string; markets: MarketOutcome[] }
 
+/** The markets to watch: all but those that need a switch turned on, unless it is. */
+export const watched = (
+  adapters: readonly MarketAdapter[],
+  env: Record<string, string | undefined>,
+): MarketAdapter[] => adapters.filter((a) => !a.optIn || env[a.optIn] === 'on')
+
 export interface WatchMarketsDeps {
   today: () => string
   adapters: readonly MarketAdapter[]
@@ -172,11 +178,15 @@ async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run')
   const token = process.env['GITHUB_TOKEN']
   const repo = process.env['GITHUB_REPOSITORY']
+  const adapters = watched(ADAPTERS, process.env)
+  for (const a of ADAPTERS) {
+    if (!adapters.includes(a)) console.log(`${a.code}: not watched; ${a.optIn} isn’t "on".`)
+  }
   const outcome = await runWatchMarkets(
     { repoRoot: resolve(process.cwd()), dryRun },
     {
       today: () => process.env['OVERRIDE_TODAY'] ?? new Date().toISOString().slice(0, 10),
-      adapters: ADAPTERS,
+      adapters,
       ingest: (o) => ingestMarket(o),
       issues: token && repo && !dryRun ? createGitHubIssueClient({ token, repo }) : noopIssueClient,
       log: (line) => console.log(line),
