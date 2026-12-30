@@ -56,6 +56,26 @@ describe('inert', () => {
     expect(bare(out)).toBe(bare(live))
   })
 
+  // GitHub links "www." after any of these but the letter, and `\\-` prints a hyphen.
+  it.each(['', ' ', '_', '*', '~', '(', 'a'])('breaks www. and GH- after "%s"', (before) => {
+    for (const text of ['www.evil.test', 'GH-12', 'GH\\-12']) {
+      expect(inert(`${before}${text}`)).not.toMatch(/www\.|GH\\?-\d/i)
+    }
+  })
+
+  it.each([
+    'someone@example.com',
+    'mailto:someone@example.com',
+    'xmpp:someone@example.com/x',
+    'ftp://evil.test',
+    'HTTPS\\://evil.test',
+    'owner/repo#12',
+    'owner/repo@0123456789abcdef0123456789abcdef01234567',
+    '<tel:123>',
+  ])('breaks %s', (text) => {
+    expect(inert(text)).not.toMatch(/@[\w-]|:\/\/|#\d|<\w/)
+  })
+
   it('leaves the watchers’ own markup alone', () => {
     const own = '<details><summary>Revision diff</summary>\n\n- `releases/a-b`: x | y\n\n</details>'
     expect(inert(own)).toBe(own)

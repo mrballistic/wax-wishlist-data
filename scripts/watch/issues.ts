@@ -25,6 +25,8 @@ export function incompleteIssueTitle(seasonId: string, etag: string): string {
  * people's lists and pages say, and an unescaped `@name`, link or `#12` there
  * would notify a stranger, promote a site or touch another issue. A zero-width
  * space breaks each of them, in a code block or out of one, and reads the same.
+ * Breaking `@` and `://` covers bare emails, `mailto:`, `owner/repo@sha` and every
+ * URL scheme. A bare commit hash is left: it can only link to this repo's own.
  */
 export function inert(body: string): string {
   return body
@@ -33,10 +35,11 @@ export function inert(body: string): string {
     // `&#64;name` is a mention too.
     .replace(/&(?=#|\w+;)/g, '&\u200b')
     .replace(/:(?=\/\/)/g, ':\u200b')
-    .replace(/\b(www)\./gi, '$1\u200b.')
+    .replace(/(www)\./gi, '$1\u200b.')
     .replace(/\](?=[([:])/g, ']\u200b')
     .replace(/#(?=\d)/g, '#\u200b')
-    .replace(/\b(GH)-(?=\d)/gi, '$1\u200b-')
+    // `GH\\-12` prints as GH-12.
+    .replace(/(GH)(?=\\?-\d)/gi, '$1\u200b')
     // The gate's report folds its diff away with these.
     .replace(/<(?!\/?(?:details|summary)>)/g, '<\u200b')
 }
