@@ -7,6 +7,7 @@ import {
   etagShort,
   failureIssueTitle,
   incompleteIssueTitle,
+  inert,
   seasonIssuePrefix,
 } from '../../scripts/watch/issues.js'
 
@@ -35,7 +36,50 @@ describe('issue titles', () => {
   })
 })
 
+describe('inert', () => {
+  it('leaves nothing that GitHub would turn into a mention, a link or a reference', () => {
+    const live = [
+      '@someone and me@example.com',
+      '&#64;someone &commat;someone',
+      'https://evil.test www.evil.test',
+      '[free](//evil.test) ![x](//evil.test/x.png)',
+      '[ref][1]',
+      '[1]: //evil.test',
+      '<a href="//evil.test">x</a> <img src=x>',
+      'closes #12 and GH-12',
+      '@\u200b\u200bsomeone \u202e@x',
+    ].join('\n')
+    const out = inert(live)
+    expect(out).not.toMatch(/@[\w-]|&#|&\w+;|:\/\/|www\.|\][([:]|<[a-z]|#\d|GH-\d/i)
+    // It still reads the same.
+    const bare = (s: string): string => s.replace(/[\u200b\u202e]/g, '')
+    expect(bare(out)).toBe(bare(live))
+  })
+
+  it('leaves the watchers’ own markup alone', () => {
+    const own = '<details><summary>Revision diff</summary>\n\n- `releases/a-b`: x | y\n\n</details>'
+    expect(inert(own)).toBe(own)
+  })
+})
+
 describe('GitHub issue client', () => {
+  it('makes every body and comment inert', async () => {
+    const sent: string[] = []
+    const keep = async ({ request }: { request: Request }) => {
+      sent.push(((await request.json()) as { body?: string }).body ?? '')
+      return HttpResponse.json(issue(1, 'x'))
+    }
+    server.use(
+      http.get(`${API}/issues`, () => HttpResponse.json([issue(1, 'old')])),
+      http.post(`${API}/issues`, keep),
+      http.post(`${API}/issues/1/comments`, keep),
+      http.patch(`${API}/issues/1`, () => HttpResponse.json(issue(1, 'old'))),
+    )
+    await client.ensure('new', 'hi @someone')
+    await client.close('old', 'bye @someone')
+    expect(sent).toEqual(['hi @\u200bsomeone', 'bye @\u200bsomeone'])
+  })
+
   it('creates an issue when no open issue has the title', async () => {
     let created: unknown = null
     server.use(

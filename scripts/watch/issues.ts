@@ -20,6 +20,27 @@ export function incompleteIssueTitle(seasonId: string, etag: string): string {
   return `watch-rsd: ${seasonId} published without incomplete rows (${etagShort(etag)})`
 }
 
+/**
+ * Text for a public issue with nothing live in it. Bodies quote what other
+ * people's lists and pages say, and an unescaped `@name`, link or `#12` there
+ * would notify a stranger, promote a site or touch another issue. A zero-width
+ * space breaks each of them, in a code block or out of one, and reads the same.
+ */
+export function inert(body: string): string {
+  return body
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/@/g, '@\u200b')
+    // `&#64;name` is a mention too.
+    .replace(/&(?=#|\w+;)/g, '&\u200b')
+    .replace(/:(?=\/\/)/g, ':\u200b')
+    .replace(/\b(www)\./gi, '$1\u200b.')
+    .replace(/\](?=[([:])/g, ']\u200b')
+    .replace(/#(?=\d)/g, '#\u200b')
+    .replace(/\b(GH)-(?=\d)/gi, '$1\u200b-')
+    // The gate's report folds its diff away with these.
+    .replace(/<(?!\/?(?:details|summary)>)/g, '<\u200b')
+}
+
 export interface IssueClient {
   /** Open an issue unless an open one already has this exact title. */
   ensure(title: string, body: string): Promise<void>
@@ -82,7 +103,7 @@ export function createGitHubIssueClient(opts: GitHubIssueOptions): IssueClient {
 
   async function closeWhere(match: (title: string) => boolean, comment: string): Promise<void> {
     for (const issue of (await openIssues()).filter((i) => match(i.title))) {
-      await call('POST', `/issues/${issue.number}/comments`, { body: comment })
+      await call('POST', `/issues/${issue.number}/comments`, { body: inert(comment) })
       await call('PATCH', `/issues/${issue.number}`, { state: 'closed', state_reason: 'completed' })
     }
   }
@@ -90,7 +111,8 @@ export function createGitHubIssueClient(opts: GitHubIssueOptions): IssueClient {
   return {
     async ensure(title, body) {
       if ((await openIssues()).some((i) => i.title === title)) return
-      const trimmed = body.length > MAX_BODY ? `${body.slice(0, MAX_BODY)}\n\n…(truncated)` : body
+      const safe = inert(body)
+      const trimmed = safe.length > MAX_BODY ? `${safe.slice(0, MAX_BODY)}\n\n…(truncated)` : safe
       await call('POST', '/issues', { title, body: trimmed })
     },
     close: (title, comment) => closeWhere((t) => t === title, comment),

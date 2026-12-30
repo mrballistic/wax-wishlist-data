@@ -102,7 +102,7 @@ export async function runWatchUk(
           [
             `The UK watcher failed for ${seasonId}:`,
             '',
-            `    ${message}`,
+            message.replace(/^/gm, '    '),
             '',
             'Retries daily. To merge by hand: run the `ingest-uk` workflow with the PDF URL linked from the season’s',
             'recordstoreday.co.uk event page. This issue closes itself after the next clean run.',
