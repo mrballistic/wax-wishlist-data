@@ -133,6 +133,51 @@ describe('displayArtist', () => {
   })
 })
 
+describe('numbers in titles', () => {
+  const match = (rows: UkRow[], releases: Release[]) => {
+    const r = matchUk(releases, rows, NONE)
+    return { ids: r.matches.map((m) => [m.row.title, m.usId]), flagged: r.uncertain.length }
+  }
+
+  it('refuses another volume, however it is written', () => {
+    const vol3 = us('v3', 'Various Artists', 'On A Back Porch, Vol. 3')
+    for (const title of [
+      'On A Back Porch Vol. 4',
+      'On A Back Porch IV',
+      'On A Back Porch: Part Two',
+    ]) {
+      expect(match([row('Grateful Dead', title)], [vol3]).ids).toEqual([])
+      expect(match([row('X', title)], [{ ...vol3, artist: 'X' }]).ids).toEqual([])
+    }
+    expect(match([row('X', 'Hits Volume Two')], [us('h2', 'X', 'Hits, Vol. II')])).toEqual({
+      ids: [['Hits Volume Two', 'h2']],
+      flagged: 0,
+    })
+  })
+
+  it('takes a short year for a year only', () => {
+    const metal = us('m', 'Various Artists', 'Metal Machine Music: Power to Consume, Vol. 2')
+    expect(match([row('Rush', '2112')], [metal]).ids).toEqual([])
+    const tokyo = us('t', 'X', 'Tokyo 1996')
+    expect(match([row('X', 'Tokyo 96')], [tokyo]).ids).toEqual([['Tokyo 96', 't']])
+    expect(scorePair(row('X', '2112'), us('y', 'X', '12')).title).toBe(0)
+    expect(scorePair(row('X', '1996'), us('y', 'X', '6')).title).toBe(0)
+  })
+
+  it('flags a number on one side only, and takes the release that has it first', () => {
+    const plain = us('plain', 'X', 'Hits')
+    const second = us('second', 'X', 'Hits, Volume II')
+    expect(match([row('X', 'Hits Vol. 2')], [plain])).toEqual({
+      ids: [['Hits Vol. 2', 'plain']],
+      flagged: 1,
+    })
+    expect(match([row('X', 'Hits Vol. 2')], [plain, second])).toEqual({
+      ids: [['Hits Vol. 2', 'second']],
+      flagged: 0,
+    })
+  })
+})
+
 describe('matchUk overrides', () => {
   const usList = [us('a-x', 'A', 'X'), us('b-y', 'B', 'Y')]
 

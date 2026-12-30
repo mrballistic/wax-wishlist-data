@@ -28,6 +28,8 @@ export interface MarketMatch {
   row: MarketRow
   releaseId: string
   score: number
+  /** Only one of the two has a volume or part number. */
+  oneSided?: true
 }
 
 export interface MarketExtra {
@@ -56,7 +58,7 @@ export interface MarketMergeResult {
   /** Rows sold in no core market: this market's part of extras.json. */
   extras: MarketExtra[]
   skipped: SkippedRow[]
-  /** Automatic matches below the matcher's confidence bar. */
+  /** Automatic matches below the matcher's confidence bar, or with a number on one side only. */
   uncertain: MarketMatch[]
   /** Extras that may be a core release under another title. */
   nearMisses: NearMiss[]
@@ -301,6 +303,7 @@ export function mergeMarkets(
       row: rowOf(m.key),
       releaseId: m.usId,
       score: m.score,
+      ...(m.oneSided ? { oneSided: m.oneSided } : {}),
     })
     const extraKeys = [...byKey.keys()].filter((k) => ids[k] !== undefined)
     const matchedIds = new Set(matched.matches.map((m) => m.usId))
@@ -383,7 +386,10 @@ export function formatMarketReport(result: MarketMergeResult, seasonId: string):
       : []),
     ...section(
       'Check these matches',
-      result.uncertain.map((m) => `- \`${m.key}\` → \`${m.releaseId}\` (${m.score})`),
+      result.uncertain.map(
+        (m) =>
+          `- \`${m.key}\` → \`${m.releaseId}\` (${m.score}${m.oneSided ? ', a number on one side only' : ''})`,
+      ),
       `Pin a correct one under \`match\`, or list a wrong one under \`marketOnly\`, in \`${file}\`.`,
     ),
     ...section(

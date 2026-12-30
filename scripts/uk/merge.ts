@@ -8,6 +8,8 @@ import {
   type UkRow,
 } from '../types.js'
 
+import { compareNumbers } from './numbers.js'
+
 /** Stable key for a UK row, used by uk-overrides.json and in reports. */
 export function ukRowKey(row: UkRow): string {
   return slugify(`${row.artist} ${row.title} ${row.format}`)
@@ -66,9 +68,15 @@ function tokens(s: string): string[] {
     .filter((w) => w !== '' && !STOPWORDS.has(w) && (w.length > 1 || /\d/.test(w)))
 }
 
-/** "96" matches "1996"; otherwise exact. */
+const isShortYear = (short: string, year: string): boolean =>
+  /^\d\d$/.test(short) && /^(?:19|20)\d\d$/.test(year) && year.endsWith(short)
+
+/** "96" matches "1996", and "03" matches "3"; otherwise exact. */
 const tokenEq = (a: string, b: string): boolean =>
-  a === b || (/^\d+$/.test(a) && /^\d+$/.test(b) && (a.endsWith(b) || b.endsWith(a)))
+  a === b ||
+  isShortYear(a, b) ||
+  isShortYear(b, a) ||
+  (/^\d+$/.test(a) && /^\d+$/.test(b) && Number(a) === Number(b))
 
 /** Share of the shorter token list found in the longer; exact string match when both are empty. */
 function overlap(a: string, b: string): number {
@@ -112,6 +120,8 @@ const formatGroup = (f: string): string => {
 /** Both artist and title must clear these for a pair to count as the same release. */
 export const MIN_ARTIST = 0.6
 export const MIN_TITLE = 0.5
+/** How much better a pair with a number on one side only must score to be taken first. */
+const ONE_SIDED_HANDICAP = 0.2
 /** Matches scoring below this are reported for a human to confirm. */
 const CONFIDENT = 0.8
 
@@ -119,20 +129,25 @@ export interface Scored {
   score: number
   artist: number
   title: number
+  /** Only one of the titles has a volume or part number: they may be two records. */
+  oneSided: boolean
 }
 
 /** How alike a UK row and a US release are. Exported for tests. */
 export function scorePair(uk: UkRow, us: Pick<Release, 'artist' | 'title' | 'format'>): Scored {
   let artist = artistSim(uk.artist, us.artist)
-  let title = overlap(uk.title, us.title)
+  let ukTitle = uk.title
   // US compilations: "Various Artists — Mile End Kicks - Music Inspired by…"
   // where the UK list puts the compilation name in the artist column.
   if (VARIOUS.test(us.artist)) {
     artist = 1
-    title = overlap(`${uk.artist} ${uk.title}`, us.title)
+    ukTitle = `${uk.artist} ${uk.title}`
   }
+  const numbers = compareNumbers(ukTitle, us.title)
+  // "Vol. 4" and "Vol. 3" share every other word.
+  const title = numbers === 'differ' ? 0 : overlap(ukTitle, us.title)
   const bonus = formatGroup(uk.format) === formatGroup(us.format) ? 0.05 : 0
-  return { score: (artist + title) / 2 + bonus, artist, title }
+  return { score: (artist + title) / 2 + bonus, artist, title, oneSided: numbers === 'one-sided' }
 }
 
 export interface UkMatch {
@@ -141,12 +156,14 @@ export interface UkMatch {
   usId: string
   score: number
   via: 'auto' | 'override'
+  /** See `Scored.oneSided`. */
+  oneSided?: true
 }
 
 export interface UkMatchResult {
   matches: UkMatch[]
   ukOnly: { key: string; row: UkRow }[]
-  /** Auto matches below the confidence bar: check these, then pin or reject in uk-overrides.json. */
+  /** Auto matches below the confidence bar, or with a number on one side only: check these, then pin or reject in uk-overrides.json. */
   uncertain: UkMatch[]
   /** Override keys that named a missing UK row or US release. */
   staleOverrides: string[]
@@ -189,7 +206,9 @@ export function matchUk(us: Release[], rows: UkRow[], overrides: UkOverrides): U
       if (s.artist >= MIN_ARTIST && s.title >= MIN_TITLE) pairs.push({ k, usId: r.id, s })
     }
   }
-  pairs.sort((a, b) => b.s.score - a.s.score)
+  // "Hits Vol. 2" is "Hits, Volume II" before it is plain "Hits".
+  const rank = (s: Scored): number => s.score - (s.oneSided ? ONE_SIDED_HANDICAP : 0)
+  pairs.sort((a, b) => rank(b.s) - rank(a.s))
   for (const { k, usId, s } of pairs) {
     if (settled.has(k.key) || usedUs.has(usId)) continue
     matches.push({
@@ -198,6 +217,7 @@ export function matchUk(us: Release[], rows: UkRow[], overrides: UkOverrides): U
       usId,
       score: Math.round(s.score * 100) / 100,
       via: 'auto',
+      ...(s.oneSided ? { oneSided: true as const } : {}),
     })
     usedUs.add(usId)
     settled.add(k.key)
@@ -207,7 +227,7 @@ export function matchUk(us: Release[], rows: UkRow[], overrides: UkOverrides): U
   return {
     matches,
     ukOnly: keyed.filter((k) => !matchedKeys.has(k.key)),
-    uncertain: matches.filter((m) => m.via === 'auto' && m.score < CONFIDENT),
+    uncertain: matches.filter((m) => m.via === 'auto' && (m.score < CONFIDENT || m.oneSided)),
     staleOverrides,
   }
 }
@@ -265,7 +285,8 @@ export function mergeUk(
 
 /** Markdown report of a merge, for the step summary and the CLI. */
 export function formatUkReport(result: UkMatchResult, seasonId: string): string {
-  const line = (m: UkMatch): string => `- \`${m.key}\` → \`${m.usId}\` (${m.score})`
+  const line = (m: UkMatch): string =>
+    `- \`${m.key}\` → \`${m.usId}\` (${m.score}${m.oneSided ? ', a number on one side only' : ''})`
   return [
     `## UK list for ${seasonId}`,
     '',

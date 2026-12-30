@@ -61,6 +61,8 @@ stay on the wishlist, badged, rather than silently disappear.
 - `scripts/uk/parse.ts`: parses recordstoreday.co.uk's four-column PDF.
 - `scripts/uk/merge.ts`: fuzzy-matches UK rows to US releases (artist + title,
   format as a tie-break, one-to-one), tags regions, builds UK exclusives.
+  `scripts/uk/numbers.ts` keeps "Vol. 4" from matching "Vol. 3", also as Roman
+  numerals or words, and flags a match where only one title has such a number.
 - `releases/<season>/uk.json`: the parsed UK rows plus source URL. Every US
   publish (watcher or manual `ingest`) re-applies it, so a US revision keeps
   the regions and the UK exclusives.
