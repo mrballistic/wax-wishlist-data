@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "ios": { "minimum": "1.0.0", "required": false },
+  "android": { "minimum": "1.0.0", "required": false }
+}
