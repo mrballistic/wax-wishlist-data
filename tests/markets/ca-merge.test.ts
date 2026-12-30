@@ -231,6 +231,28 @@ describe('Canada’s April list', () => {
       'france-gall-ella-elle-la-remix',
       'judas-priest-live-in-la',
     ])
+    // Of ten records three must be on the US list, or it's another event's.
+    const share = async (matched: number): Promise<unknown> => {
+      const cards = [...APRIL_PAGE.matchAll(/<li class="[^]*?<\/li>/g)].map(([li]) => li)
+      const mine = cards
+        .filter((li) => /Jeff Buckley<|The Rolling Stones</.test(li))
+        .slice(0, matched)
+      const own = Array.from({ length: 10 - matched }, (_, i) =>
+        String(cards.find((li) => li.includes('Deja Voodoo')))
+          .replace('Deja Voodoo', `Kapelle${i}`)
+          .replace('Cemetery<', `Lied${i}<`),
+      )
+      expect(mine).toHaveLength(matched)
+      const page = APRIL_PAGE.replace(
+        /<ul class="release-grid">[^]*<\/ul>/,
+        () => `<ul>${[...mine, ...own].join('')}</ul>`,
+      )
+        .replace('Showing 12', 'Showing 10')
+        .replace(PDF_LINK, '')
+      return ingestMarket({ ...opts, body: Buffer.from(page) }, { ...deps, adapter })
+    }
+    await expect(share(3)).resolves.toMatchObject({ kind: 'merged' })
+    await expect(share(2)).rejects.toThrow(/20%, need 30%/)
     // The trimmed page is far below the real floor.
     await expect(ingestMarket(opts, deps)).rejects.toThrow(/Parsed only 12 rows .*at least 100/)
   })

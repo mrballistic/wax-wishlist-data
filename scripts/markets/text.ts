@@ -162,3 +162,7 @@ export function recase(text: string, context = ''): string {
     return (irish ? `O${word.charAt(1)}${capitalise(irish[2] as string)}` : capitalise(word)) + dot
   })
 }
+
+/** An https address with no space or line break in it (the URL parser would drop those). */
+export const isWebAddress = (s: string): boolean =>
+  s.startsWith('https://') && !/[\s\p{Cc}]/u.test(s) && URL.canParse(s)

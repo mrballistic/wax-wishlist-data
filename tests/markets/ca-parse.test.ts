@@ -105,6 +105,103 @@ describe('parseCanadianList', () => {
     await expect(parse(changed, { ...friday, saved })).rejects.toThrow(/no longer links its PDF/)
   })
 
+  describe('the PDF link', () => {
+    const REAL = '"https://recordstoredaycanada.ca/black-friday/2026/list.pdf"'
+    const linked = async (href: string) => {
+      const pdf = more(FRIDAY_PDF)
+      const page = FRIDAY_PAGE.replace(REAL, () => href)
+      expect(page).not.toBe(FRIDAY_PAGE)
+      const { rows } = await parse(page, { ...friday, pdf })
+      return { labels: rows.filter((r) => r.label !== '').length, asked: pdf.mock.calls }
+    }
+
+    it.each([
+      ['"/black-friday/2026/list.pdf"', '/black-friday/2026/list.pdf'],
+      ['"2026/list.pdf"', '/black-friday/2026/list.pdf'],
+      ['"//recordstoredaycanada.ca/list.PDF"', '/list.PDF'],
+      ["'/list.pdf?v=2&amp;x=1#page=1'", '/list.pdf?v=2&x=1'],
+      ['"http://recordstoredaycanada.ca/list.pdf"', '/list.pdf'],
+      ['"/download/42"', '/download/42'],
+    ])('accepts %s', async (href, path) => {
+      const { labels, asked } = await linked(href)
+      expect(labels).toBe(7)
+      expect(asked).toEqual([[`https://recordstoredaycanada.ca${path}`]])
+    })
+
+    it('accepts a www link', async () => {
+      const { asked } = await linked('"https://www.recordstoredaycanada.ca/list.pdf"')
+      expect(asked).toEqual([['https://www.recordstoredaycanada.ca/list.pdf']])
+    })
+
+    it.each([
+      ['another site’s', '"https://files.test/list.pdf"'],
+      ['one with a login', '"https://a:b@recordstoredaycanada.ca/list.pdf"'],
+      ['one with a port', '"https://recordstoredaycanada.ca:8080/list.pdf"'],
+      ['a script', '"javascript:open(\'list.pdf\')"'],
+      ['one with a space', '"/black friday/list.pdf"'],
+      ['one with a line break', '"/black-friday/\n2026/list.pdf"'],
+      ['one with an encoded line break', '"/black-friday/&#10;2026/list.pdf"'],
+      ['no address', '""'],
+    ])('stops at %s', async (_, href) => {
+      await expect(linked(href)).rejects.toThrow(/PDF link that can’t be used/)
+    })
+
+    it('stops at a PDF that isn’t in a link it knows', async () => {
+      const page = FRIDAY_PAGE.replace(PDF_LINK, '<button data-file="/list.pdf">Download</button>')
+      await expect(parse(page, friday)).rejects.toThrow(/PDF link that can’t be used/)
+    })
+
+    it('takes the list’s PDF, not the press kit’s', async () => {
+      const pdf = more(FRIDAY_PDF)
+      const kit = '<a href="/press.pdf">Press kit (PDF)</a>'
+      await parse(FRIDAY_PAGE.replace('<main id="main">', `$&${kit}`), { ...friday, pdf })
+      expect(pdf.mock.calls).toEqual([[REAL.slice(1, -1)]])
+    })
+  })
+
+  it('pairs a CD with the CD’s row, whatever order the PDF has', async () => {
+    const row = (y: number, label: string, format: string) =>
+      line(y, 'Jeff Buckley', "Live à L'Olympia", label, format)
+    const others = APRIL_PAGE.replace('Showing 12', 'Showing 2').replace(
+      /<li class="[^]*?<\/li>/g,
+      (li) => (li.includes('jeff-buckley') ? li : ''),
+    )
+    const pdf = (rows: ReturnType<typeof row>[]) =>
+      more(makePdf([[...line(400, 'ARTIST', 'TITLE', 'LABEL', 'FORMAT'), ...rows.flat()]]))
+    const want = ['CD | on CD', '2xLP | on vinyl']
+    for (const rows of [
+      [row(380, 'on CD', '1CD'), row(360, 'on vinyl', '2LP')],
+      [row(380, 'on vinyl', '2LP'), row(360, 'on CD', '1CD')],
+    ]) {
+      const parsed = await parse(others, { pdf: pdf(rows) })
+      expect(parsed.rows.map((r) => `${r.format} | ${r.label}`)).toEqual(want)
+    }
+  })
+
+  it('needs 80% of the page’s records in the PDF', async () => {
+    const names = [...FRIDAY_PAGE.matchAll(/<li class="[^]*?<\/li>/g)].map(([li]) => li)
+    // Ten records, of which the PDF has as many as asked for.
+    const card = (i: number): string => String(names[1]).replaceAll('Garolou<', `Garolou ${i}<`)
+    const page = FRIDAY_PAGE.replace(
+      /<ul class="release-grid">[^]*<\/ul>/,
+      () => `<ul>${Array.from({ length: 10 }, (_, i) => card(i)).join('')}</ul>`,
+    ).replace('Showing 7', 'Showing 10')
+    const pdf = (n: number) =>
+      more(
+        makePdf([
+          [
+            ...line(400, 'ARTIST', 'TITLE', 'LABEL', 'FORMAT'),
+            ...Array.from({ length: n }, (_, i) =>
+              line(380 - i * 20, `Garolou ${i}`, `Garolou ${i}`, 'Label', 'LP'),
+            ).flat(),
+          ],
+        ]),
+      )
+    const { rows } = await parse(page, { ...friday, pdf: pdf(8) })
+    expect(rows.filter((r) => r.label === 'Label')).toHaveLength(8)
+    await expect(parse(page, { ...friday, pdf: pdf(7) })).rejects.toThrow(/only 7 of the page’s 10/)
+  })
+
   it.each<[string, string, RegExp]>([
     ['another event’s address', FRIDAY_PAGE, /expected the page .*record-store-day\/2026, but/],
     ['no address', APRIL_PAGE.replace(/<link rel="canonical".*>/, ''), /this one is unnamed/],
@@ -181,7 +278,10 @@ describe('splitTitle and canadianFormat', () => {
   })
 })
 
-it('leaves out a cover that isn’t a web address', () => {
-  const page = FRIDAY_PAGE.replace(/src="https:[^"]*BillyTalent.jpg"/, 'src="/none.svg"')
-  expect(parseCards(page)[0]).not.toHaveProperty('coverUrl')
-})
+it.each(['/none.svg', 'https://x.test/a b.jpg', 'https://x.test/a\n.jpg'])(
+  'leaves out a cover at %j, which isn’t a web address',
+  (src) => {
+    const page = FRIDAY_PAGE.replace(/src="https:[^"]*BillyTalent.jpg"/, () => `src="${src}"`)
+    expect(parseCards(page)[0]).not.toHaveProperty('coverUrl')
+  },
+)

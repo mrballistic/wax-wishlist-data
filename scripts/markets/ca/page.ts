@@ -1,4 +1,4 @@
-import { htmlToText } from '../text.js'
+import { decodeEntities, htmlToText, isWebAddress } from '../text.js'
 
 export class CanadianListParseError extends Error {
   override name = 'CanadianListParseError'
@@ -14,6 +14,10 @@ export interface Card {
   badge: string
   coverUrl?: string
 }
+
+/** An attribute as written, entities decoded, whitespace and all. */
+const rawAttr = (tag: string, name: string): string =>
+  decodeEntities(new RegExp(`\\s${name}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(tag)?.[2] ?? '')
 
 const attr = (tag: string, name: string): string =>
   htmlToText(new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? '')
@@ -33,10 +37,42 @@ export function statedCount(html: string): number | null {
   return n === undefined ? null : Number(n.replace(/,/g, ''))
 }
 
-/** The linked PDF of the same list, or null. */
-export function pdfUrl(html: string): string | null {
-  const href = /<a\b[^>]*\shref="(https:\/\/recordstoredaycanada\.ca\/[^"]+\.pdf)"/.exec(html)?.[1]
-  return href ?? null
+const SITE = 'recordstoredaycanada.ca'
+
+/** A link on their own site as a full https address, or null when it isn't one. */
+function ownAddress(href: string, page: string): string | null {
+  // The URL parser would quietly drop a line break.
+  if (href === '' || /[\s\p{Cc}]/u.test(href) || !URL.canParse(href, page)) return null
+  const url = new URL(href, page)
+  if (![SITE, `www.${SITE}`].includes(url.hostname) || url.port || url.username) return null
+  if (url.protocol === 'http:') url.protocol = 'https:'
+  url.hash = ''
+  return url.protocol === 'https:' ? url.href : null
+}
+
+/**
+ * The PDF of the same list that the page links, or null when it links none.
+ * Throws when it seems to have one that can't be used: without it the merge
+ * would go on with no labels and nobody would know.
+ */
+export function pdfUrl(html: string, page: string): string | null {
+  const links = [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)]
+    .map(([a, text = '']) => ({
+      href: rawAttr(/^<a\b[^>]*>/.exec(a)?.[0] ?? '', 'href'),
+      text: htmlToText(text),
+    }))
+    .filter(({ href, text }) => /\.pdf\s*(?:[?#]|$)/i.test(href) || /\bPDF\b/i.test(text))
+  // The press kit may be a PDF too.
+  const lists = links.filter(({ text }) => /\blist\b/i.test(text))
+  const wanted = lists.length > 0 ? lists : links
+  const usable = wanted.map(({ href }) => ownAddress(href, page)).find((url) => url !== null)
+  if (usable) return usable
+  if (wanted.length > 0 || /\.pdf\b/i.test(html)) {
+    throw new CanadianListParseError(
+      `the page has a PDF link that can’t be used: ${wanted[0]?.href || 'not in a link'}`,
+    )
+  }
+  return null
 }
 
 /** Every record on the page, as printed. Throws unless it finds as many as the page says there are. */
@@ -50,7 +86,7 @@ export function parseCards(html: string): Card[] {
       section = htmlToText(heading)
       continue
     }
-    const cover = attr(/<img\b[^>]*>/.exec(text)?.[0] ?? '', 'src')
+    const cover = rawAttr(/<img\b[^>]*>/.exec(text)?.[0] ?? '', 'src')
     cards.push({
       url: attr(/^<a[^>]*>/.exec(text)?.[0] ?? '', 'href'),
       section,
@@ -58,7 +94,7 @@ export function parseCards(html: string): Card[] {
       title: span(text, 'release-card__title'),
       format: span(text, 'release-card__format'),
       badge: span(text, 'badge'),
-      ...(cover.startsWith('https://') && URL.canParse(cover) ? { coverUrl: cover } : {}),
+      ...(isWebAddress(cover) ? { coverUrl: cover } : {}),
     })
   }
   const stated = statedCount(html)

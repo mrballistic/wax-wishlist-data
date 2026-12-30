@@ -140,7 +140,7 @@ export async function parseCanadianList(
   const same = saved?.map(pageOnly).join() === bare.map(pageOnly).join()
   if (saved && same && saved.every((r) => r.label !== '')) return { rows: saved, skipped: [] }
 
-  const link = pdfUrl(html)
+  const link = pdfUrl(html, url)
   if (!link) {
     if (saved?.some((r) => r.label !== '')) {
       throw new CanadianListParseError('the page no longer links its PDF, which has the labels')

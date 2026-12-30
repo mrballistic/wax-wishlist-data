@@ -4,6 +4,7 @@ import {
   decodeEntities,
   fixApostrophes,
   htmlToText,
+  isWebAddress,
   recase,
   straightInches,
   uninvertArtist,
@@ -204,7 +205,7 @@ const cells = (row: string, tag: 'td' | 'th'): string[] =>
 function coverUrl(cell: string): string | undefined {
   const src = /<img\b[^>]*?\ssrc="([^"]+)"/.exec(cell)?.[1]
   const url = src ? decodeEntities(src) : ''
-  return url.startsWith('https://') && URL.canParse(url) ? url : undefined
+  return isWebAddress(url) ? url : undefined
 }
 
 /** The organizer's note on a record it lists but that isn't an exclusive. */
