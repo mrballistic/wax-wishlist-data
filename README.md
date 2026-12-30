@@ -29,6 +29,7 @@ releases/
     art/                  # album art (one file per release, name matches artFilename)
     art-candidates.json   # art suggestions for wax-wishlist-art-admin (optional)
     discogs-overrides.json  # hand fixes for Discogs matches (optional)
+    reviewed-barcodes.json  # barcodes a person approved (optional; docs/barcodes.md)
     uk.json               # the parsed recordstoreday.co.uk list (optional)
     uk-overrides.json     # hand fixes for UK↔US matching (optional)
     extras.json           # releases sold in no US or UK store (optional; docs/markets.md)
