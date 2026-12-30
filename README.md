@@ -11,6 +11,7 @@ This is a fan-made project. It is **not affiliated with, endorsed by, or sponsor
 | `current.json` | The current drop |
 | `seasons.json` | Every drop, newest first |
 | `markets.json` | The country lists, and the countries each one covers |
+| `app.json` | The oldest app versions these files support |
 | `releases/<drop>/releases.json` | The releases of one drop |
 | `releases/<drop>/extras.json` | Releases sold in neither the US nor the UK, when a drop has them |
 | `releases/<drop>/art/` | Covers |

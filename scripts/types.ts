@@ -225,6 +225,22 @@ export const UkOverridesSchema = z
   .strict()
 export type UkOverrides = z.infer<typeof UkOverridesSchema>
 
+/** One app's line in app.json. */
+const AppVersionSchema = z
+  .object({
+    /** The oldest version the feed supports: three numbers, no leading zeros. */
+    minimum: z.string().regex(/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/),
+    /** False: updating is advice. True: an older app takes no new lists until it is updated. */
+    required: z.boolean(),
+  })
+  .strict()
+
+/** `app.json` (repo root): the oldest app versions the feed supports. Both apps read it from 1.5. */
+export const AppVersionsSchema = z
+  .object({ version: z.literal(1), ios: AppVersionSchema, android: AppVersionSchema })
+  .strict()
+export type AppVersions = z.infer<typeof AppVersionsSchema>
+
 /** One market in markets.json. */
 export const MarketSchema = z
   .object({
