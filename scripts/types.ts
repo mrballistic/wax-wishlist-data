@@ -306,6 +306,21 @@ export const MarketOverridesSchema = z
     match: z.record(z.string().min(1)).default({}),
     marketOnly: z.array(z.string().min(1)).default([]),
     skip: z.array(z.string().min(1)).default([]),
+    /** Slips of the list, by the key of the row as printed. A new artist or title also gives a new id. */
+    correct: z
+      .record(
+        z
+          .object({
+            artist: z.string().min(1),
+            title: z.string().min(1),
+            label: z.string(),
+            format: z.string().min(1),
+            description: z.string(),
+          })
+          .partial()
+          .strict(),
+      )
+      .optional(),
   })
   .strict()
 export type MarketOverrides = z.infer<typeof MarketOverridesSchema>

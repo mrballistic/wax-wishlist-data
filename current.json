@@ -5,5 +5,15 @@
   "status": "past",
   "releasesUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2026-november/releases.json",
   "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2026-november/art/",
-  "contentUpdatedAt": "2026-12-29T06:08:39.853Z"
+  "contentUpdatedAt": "2026-12-30T23:31:52.846Z",
+  "markets": [
+    "us",
+    "uk",
+    "ca",
+    "de"
+  ],
+  "extrasUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2026-november/extras.json",
+  "basedOn": {
+    "ca": "us"
+  }
 }

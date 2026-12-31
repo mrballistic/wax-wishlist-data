@@ -110,6 +110,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -144,6 +150,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -181,6 +193,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -195,6 +213,9 @@
     "artFilename": "affinity-with-linda-hoyle-affinity-with-linda-hoyle.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/affinity-with-linda-hoyle-affinity-with-linda-hoyle",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -226,6 +247,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -241,6 +267,9 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/allen-ravenstine-on-the-mountain",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk"
     ]
   },
   {
@@ -255,6 +284,9 @@
     "artFilename": "allen-toussaint-artist-producer-songwriter.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/allen-toussaint-artist-producer-songwriter",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -291,6 +323,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20345",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -306,6 +342,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/archive-glass-minds-orchestral-fm4-radio-session",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -355,6 +395,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -378,6 +424,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -400,6 +452,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -422,6 +480,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -452,6 +516,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -470,6 +540,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -490,6 +566,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20470",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -519,6 +600,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -546,6 +633,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -585,6 +678,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -603,6 +702,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -623,6 +728,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20327",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -638,6 +747,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/black-sabbath-technical-ecstasy",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -661,6 +774,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20469",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -675,6 +792,9 @@
     "artFilename": "blue-horizon-blue-horizon.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/blue-horizon-blue-horizon",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -704,6 +824,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -725,6 +851,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -756,6 +888,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -774,6 +912,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -800,6 +944,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20310",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -832,6 +980,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20427",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -896,6 +1048,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/bruce-springsteen-the-e-street-band-live-at-tower-theater-philly-1975",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -916,6 +1072,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20291",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -950,6 +1110,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -987,6 +1153,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1017,6 +1189,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1039,6 +1217,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1054,6 +1238,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/charles-brackeen-rhythm-x",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -1085,6 +1273,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1115,6 +1309,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20335",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1147,6 +1346,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1174,6 +1379,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1214,6 +1425,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1243,6 +1460,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20380",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1273,6 +1494,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20381",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1317,6 +1542,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -1351,6 +1581,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1371,6 +1607,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20417",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1399,6 +1639,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20324",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1423,6 +1667,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20382",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1449,6 +1697,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1463,6 +1717,9 @@
     "artFilename": "donald-austin-crazy-legs.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/donald-austin-crazy-legs",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -1486,6 +1743,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1512,6 +1775,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20295",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1527,6 +1794,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/edgar-winter-royal-albert-hall-2004",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -1553,6 +1824,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -1586,6 +1862,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20432",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1601,6 +1881,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/fink-2-meter-sessions",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -1632,6 +1916,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1658,6 +1948,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1680,6 +1976,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1695,6 +1997,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1710,6 +2018,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1725,6 +2039,11 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/frankie-goes-to-hollywood-relax-the-complete-story",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1753,6 +2072,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20296",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1783,6 +2106,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -1810,6 +2138,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1842,6 +2176,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1874,6 +2214,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1905,6 +2251,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20385",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1944,6 +2294,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20420",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -1978,6 +2332,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -1996,6 +2356,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2032,6 +2398,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2070,6 +2442,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2114,6 +2492,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2142,6 +2526,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2157,6 +2547,9 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/hank-jones-west-of-5th",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk"
     ]
   },
   {
@@ -2171,6 +2564,9 @@
     "artFilename": "harold-mcnair-the-fence.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/harold-mcnair-the-fence",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -2197,6 +2593,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20428",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2221,6 +2621,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2251,6 +2657,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2282,6 +2694,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20301",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2299,6 +2715,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20396",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2314,6 +2734,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/jadakiss-kiss-of-death-tour-2005",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -2348,6 +2772,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20425",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2388,6 +2816,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2433,6 +2867,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2477,6 +2917,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2522,6 +2968,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20443",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2537,6 +2987,11 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/jessie-ware-sauna-ride",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2565,6 +3020,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20433",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2583,6 +3043,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2597,6 +3063,9 @@
     "artFilename": "john-doe-the-sadies-country-club.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/john-doe-the-sadies-country-club",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -2616,6 +3085,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2662,6 +3137,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2689,6 +3170,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20434",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2715,6 +3201,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2749,6 +3241,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20379",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2770,6 +3266,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2791,6 +3293,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2805,6 +3313,9 @@
     "artFilename": "knats-a-great-day-in-newcastle-live.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/knats-a-great-day-in-newcastle-live",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -2837,6 +3348,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2868,6 +3385,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2883,6 +3406,9 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/lafayette-afro-rock-band-darkest-light-hihache",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk"
     ]
   },
   {
@@ -2897,6 +3423,9 @@
     "artFilename": "larry-coryell-victor-bailey-lenny-white-traffic.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/larry-coryell-traffic",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -2919,6 +3448,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -2958,6 +3493,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20497",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -2991,6 +3530,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20499",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3024,6 +3567,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20386",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3057,6 +3605,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3072,6 +3626,9 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/luiz-bonf-non-stop-to-brazil",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk"
     ]
   },
   {
@@ -3086,6 +3643,9 @@
     "artFilename": "lutricia-mcneal-lutricia-mcneal.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/lutricia-mcneal-lutricia-mcneal",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -3107,6 +3667,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20349",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3122,6 +3686,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/madness-how-the-west-was-one-hammersmith-odeon-23rd-december-1980",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -3157,6 +3725,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3184,6 +3758,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20416",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3198,6 +3776,10 @@
     "artFilename": "masayoshi-takanaka-super-takanaka-live.jpg",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3212,6 +3794,10 @@
     "artFilename": "masayoshi-takanaka-takanaka.jpg",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3226,6 +3812,9 @@
     "artFilename": "michael-raven-joan-mills-hymn-to-che-guevara.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/michael-raven-joan-mills-hymn-to-che-guevara",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -3257,6 +3846,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20332",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3271,6 +3865,9 @@
     "artFilename": "momoko-gill-bbc-maida-vale-sessions.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/momoko-gill-bbc-maida-vale-sessions",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -3312,6 +3909,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20487",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3351,6 +3952,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3368,6 +3975,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20397",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3410,6 +4021,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3449,6 +4066,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20387",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3478,6 +4100,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20325",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3501,6 +4127,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20388",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3527,6 +4157,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3545,6 +4181,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3587,6 +4229,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20319",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3613,6 +4259,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3635,6 +4287,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -3658,6 +4315,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20341",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3686,6 +4347,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20418",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3709,6 +4374,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20390",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3734,6 +4403,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20391",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3749,6 +4422,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3773,6 +4452,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3810,6 +4495,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20437",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3868,6 +4557,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3883,6 +4578,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/poison-idea-pick-your-king",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -3916,6 +4615,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3937,6 +4642,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20342",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -3952,6 +4661,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3967,6 +4682,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -3988,6 +4709,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -4006,6 +4732,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4045,6 +4777,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20439",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4081,6 +4817,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4108,6 +4850,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20289",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4144,6 +4890,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4180,6 +4932,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4210,6 +4968,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4225,6 +4989,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/rose-gray-club-to-your-arms-just-be-bodies",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "ca"
     ]
   },
   {
@@ -4259,6 +5027,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4276,6 +5050,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20415",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4325,6 +5103,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20500",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4359,6 +5141,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20376",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4374,6 +5160,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/shamek-farrah-first-impressions",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -4392,6 +5182,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4422,6 +5218,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20498",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4449,6 +5249,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4477,6 +5283,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4509,6 +5321,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4523,6 +5341,10 @@
     "artFilename": "soul-jazz-records-presents-studio-one-djs-2.jpg",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4546,6 +5368,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20360",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4577,6 +5403,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20429",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4611,6 +5441,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20368",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4629,6 +5463,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4649,6 +5489,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20472",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4677,6 +5522,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20392",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4709,6 +5558,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4723,6 +5578,11 @@
     "artFilename": "tangerine-dream-live-at-paramount-theatre-portland-or-1977.jpg",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4737,6 +5597,11 @@
     "artFilename": "tangerine-dream-live-at-paramount-theatre-portland-or-1977-2.jpg",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4758,6 +5623,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -4773,6 +5643,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/alan-parsons-project-eve-work-in-progress",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -4807,6 +5681,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20308",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -4825,6 +5703,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4843,6 +5727,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4858,6 +5748,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4875,6 +5771,9 @@
     ],
     "rsdUrl": "https://www.recordstoreday.co.uk/release/cal-tjader-quintet-plays-afro-cuban",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -4902,6 +5801,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -4916,6 +5821,9 @@
     "artFilename": "the-coral-butterfly-house-acoustic-version.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/coral-butterfly-house-acoustic-version",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -4952,6 +5860,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5002,6 +5916,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5016,6 +5936,9 @@
     "artFilename": "the-feminine-complex-livin-love.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/feminine-complex-livin-love",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -5032,6 +5955,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/fleshtones-solid-gold-sound-25th-anniversary",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -5049,6 +5976,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20507",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5063,6 +5994,9 @@
     "artFilename": "the-joe-harriott-quintet-senor-blues-soho-1959.jpg",
     "rsdUrl": "https://www.recordstoreday.co.uk/release/joe-harriott-quintet-senor-blues-soho-1959",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -5108,6 +6042,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5123,6 +6063,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/lathums-how-beautiful-life-can-be-5th-anniversary",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "ca"
     ]
   },
   {
@@ -5163,6 +6107,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5178,6 +6128,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5226,6 +6182,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20423",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5272,6 +6232,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20351",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5305,6 +6269,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5326,6 +6296,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5346,6 +6322,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20486",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5369,6 +6350,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20347",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5402,6 +6387,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5417,6 +6408,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/yardbirds-meet-the-yardbirds",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -5445,6 +6440,9 @@
     ],
     "rsdUrl": "https://www.recordstoreday.co.uk/release/them-belfast-gypsies",
     "regions": [
+      "uk"
+    ],
+    "markets": [
       "uk"
     ]
   },
@@ -5476,6 +6474,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5503,6 +6507,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20352",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5528,6 +6536,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20476",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5552,6 +6564,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5576,6 +6594,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -5606,6 +6629,9 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/tropical-gothclub-city-killers",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk"
     ]
   },
   {
@@ -5623,6 +6649,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20326",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5638,6 +6668,10 @@
     "rsdUrl": "https://www.recordstoreday.co.uk/release/tweedy-bird-loc-187-ride-by",
     "regions": [
       "uk"
+    ],
+    "markets": [
+      "uk",
+      "de"
     ]
   },
   {
@@ -5659,6 +6693,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20346",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5677,6 +6715,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5695,6 +6739,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5713,6 +6763,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5752,6 +6808,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20477",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5803,6 +6863,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20394",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   },
   {
@@ -5824,6 +6888,11 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca"
     ]
   },
   {
@@ -5862,6 +6931,11 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20317",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5880,6 +6954,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5898,6 +6978,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5940,6 +7026,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -5975,6 +7067,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -6019,6 +7117,12 @@
     "regions": [
       "us",
       "uk"
+    ],
+    "markets": [
+      "us",
+      "uk",
+      "ca",
+      "de"
     ]
   },
   {
@@ -6060,6 +7164,10 @@
     "rsdUrl": "https://recordstoreday.com/SpecialRelease/20395",
     "regions": [
       "us"
+    ],
+    "markets": [
+      "us",
+      "ca"
     ]
   }
 ]
