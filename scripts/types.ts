@@ -217,12 +217,23 @@ export type UkList = z.infer<typeof UkListSchema>
 /**
  * `releases/<season>/uk-overrides.json` (optional): fixes for the fuzzy
  * matcher, keyed by UK row key (see `ukRowKey`). `match` pins a UK row to a
- * US release id; `ukOnly` forces a UK row to stay a UK exclusive.
+ * US release id; `ukOnly` forces a UK row to stay a UK exclusive. `correct`
+ * replaces a slip in the list, by the key of the row as printed; the other two
+ * then use the key of the corrected row. A new artist or title also gives a new
+ * id, so correct a row before its season is published.
  */
 export const UkOverridesSchema = z
   .object({
     match: z.record(z.string().min(1)).default({}),
     ukOnly: z.array(z.string().min(1)).default([]),
+    correct: z
+      .record(
+        z
+          .object({ artist: z.string().min(1), title: z.string().min(1), format: z.string().min(1) })
+          .partial()
+          .strict(),
+      )
+      .optional(),
   })
   .strict()
 export type UkOverrides = z.infer<typeof UkOverridesSchema>
