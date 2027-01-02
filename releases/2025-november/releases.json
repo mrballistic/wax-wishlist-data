@@ -14,7 +14,10 @@
     ],
     "quantity": 1750,
     "upc": "199316155211",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19351"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19351",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "a-ha-take-on-me-40th-anniversary-ep",
@@ -38,7 +41,12 @@
     ],
     "quantity": 3000,
     "upc": "081227808570",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19251"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19251",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "alan-silvestri-the-back-to-the-future-trilogy",
@@ -79,7 +87,12 @@
     ],
     "quantity": 1900,
     "upc": "888072719545",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19368"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19368",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "albert-ayler-don-cherry-europe-1964-box-set",
@@ -114,7 +127,11 @@
     ],
     "quantity": 1250,
     "upc": "711574955114",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19302"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19302",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "alice-cooper-welcome-to-my-nightmare-live-from-the-forum-6-17-75",
@@ -152,7 +169,12 @@
     ],
     "quantity": 3500,
     "upc": "603497812561",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19252"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19252",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "america-hearts-50th-anniversary",
@@ -166,7 +188,10 @@
     "artFilename": "america-hearts-50th-anniversary.jpg",
     "quantity": 1500,
     "upc": "829421285205",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19364"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19364",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "asking-alexandria-asking-alexandria",
@@ -196,7 +221,10 @@
     ],
     "quantity": 1700,
     "upc": "198704550676",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19358"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19358",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "b-b-king-broadcasting-the-blues-live-from-germany-and-sweden",
@@ -230,7 +258,10 @@
     ],
     "quantity": 2500,
     "upc": "198704482069",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19328"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19328",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "bad-brains-live-at-the-bayou-washington-d-c-july-14-1980-march-15-1981",
@@ -261,7 +292,10 @@
     ],
     "quantity": 2500,
     "upc": "198704601514",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19329"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19329",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "benson-boone-pulse",
@@ -278,7 +312,12 @@
     ],
     "quantity": 6000,
     "upc": "093624829232",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19311"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19311",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "big-head-todd-and-the-monsters-sister-sweetly",
@@ -296,7 +335,12 @@
     ],
     "quantity": 2400,
     "upc": "848064019862",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19299"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19299",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "bill-evans-portraits-at-the-penthouse-live-in-seattle",
@@ -328,7 +372,11 @@
     ],
     "quantity": 4000,
     "upc": "617270123102",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19330"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19330",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "bill-lee-the-descendants-of-mike-and-phoebe-a-spirit-speaks-deluxe-edition",
@@ -346,7 +394,12 @@
     ],
     "quantity": 1500,
     "upc": "708857197415",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19300"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19300",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "billie-eilish-live",
@@ -357,7 +410,12 @@
     "category": "rsd-first",
     "description": "",
     "discogsMasterId": 1647593,
-    "artFilename": "billie-eilish-live.jpg"
+    "artFilename": "billie-eilish-live.jpg",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "billy-idol-77",
@@ -375,7 +433,12 @@
     ],
     "quantity": 1500,
     "upc": "4099964187540",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19337"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19337",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "billy-joel-live-from-long-island",
@@ -389,7 +452,12 @@
     "artFilename": "billy-joel-live-from-long-island.jpg",
     "quantity": 1500,
     "upc": "196587008611",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19242"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19242",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "black-kids-partie-traumatic-deluxe-edition",
@@ -415,7 +483,11 @@
     ],
     "quantity": 3000,
     "upc": "860012905553",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19240"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19240",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "bluey-bluey-the-album-5th-birthday-zoetrope-edition",
@@ -433,7 +505,11 @@
     ],
     "quantity": 4500,
     "upc": "5014797912991",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19326"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19326",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "bob-dylan-masters-of-war-live-in-alan-lomaxs-apartment",
@@ -451,7 +527,11 @@
     ],
     "quantity": 3900,
     "upc": "199584101477",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19439"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19439",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "bob-dylan-the-original-freewheelin-bob-dylan",
@@ -482,7 +562,12 @@
     ],
     "quantity": 13000,
     "upc": "198029671216",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19243"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19243",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "bobby-womack-live-in-london",
@@ -514,7 +599,11 @@
     ],
     "quantity": 2000,
     "upc": "741869403662",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19239"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19239",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "bobby-womack-live-in-london-2",
@@ -528,7 +617,11 @@
     "artFilename": "bobby-womack-live-in-london-2.jpg",
     "quantity": 300,
     "upc": "741869404683",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19291"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19291",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "bratmobile-the-real-janelle-the-peel-session",
@@ -554,7 +647,11 @@
     ],
     "quantity": 1100,
     "upc": "759656080415",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19296"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19296",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "breather-resist-charmer",
@@ -572,7 +669,11 @@
     ],
     "quantity": 950,
     "upc": "045778212309",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19355"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19355",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "briston-maroney-briston-maroney-live-at-red-rocks",
@@ -606,7 +707,10 @@
     ],
     "quantity": 2500,
     "upc": "075678593352",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19308"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19308",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "bruno-mars-its-better-if-you-dont-understand",
@@ -626,7 +730,12 @@
     ],
     "quantity": 13000,
     "upc": "075678599224",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19307"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19307",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "cage-the-elephant-live-from-the-vic-in-chicago",
@@ -665,7 +774,12 @@
     ],
     "quantity": 4500,
     "upc": "198029560916",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19244"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19244",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "chappell-roan-the-subway-the-giver",
@@ -682,7 +796,12 @@
     ],
     "quantity": 30000,
     "upc": "602478638572",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19386"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19386",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "charley-patton-the-father-of-delta-blues-selections-from-paramount-recordings-vol-2",
@@ -711,7 +830,11 @@
     ],
     "quantity": 1500,
     "upc": "711574968015",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19234"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19234",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "charlie-haden-live-at-the-jazz-record-mart",
@@ -737,7 +860,10 @@
     ],
     "quantity": 1000,
     "upc": "038153503918",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19354"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19354",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "creed-live-in-san-antonio-11-14-1999",
@@ -770,7 +896,12 @@
     ],
     "quantity": 3000,
     "upc": "888072669307",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19369"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19369",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "curren-y-pilot-talk-ii",
@@ -787,7 +918,11 @@
     ],
     "quantity": 2000,
     "upc": "197342731690",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19350"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19350",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "curtis-mayfield-curtis-rhino-reserve",
@@ -813,7 +948,11 @@
     ],
     "quantity": 2700,
     "upc": "081227808914",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19253"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19253",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "danny-elfman-big-top-pee-wee-the-original-soundtrack-album",
@@ -863,7 +1002,12 @@
     ],
     "quantity": 4500,
     "upc": "194399266410",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19245"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19245",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "david-johansen-and-the-harry-smiths-david-johansen-and-the-harry-smiths",
@@ -890,7 +1034,11 @@
     ],
     "quantity": 1500,
     "upc": "4895241437960",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19313"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19313",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "david-johansen-and-the-harry-smiths-david-johansen-and-the-harry-smiths-2",
@@ -919,7 +1067,11 @@
     ],
     "quantity": 1000,
     "upc": "4895241449383",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19349"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19349",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "deee-lite-the-very-best-of-deee-lite",
@@ -955,7 +1107,12 @@
     ],
     "quantity": 3000,
     "upc": "081227811907",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19254"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19254",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "deltron-3030-deltron-3030-25th-anniversary",
@@ -992,7 +1149,11 @@
     ],
     "quantity": 3000,
     "upc": "706091207112",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19227"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19227",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "deltron-3030-deltron-3030-25th-anniversary-2",
@@ -1029,7 +1190,11 @@
     ],
     "quantity": 1200,
     "upc": "706091207143",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19228"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19228",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "devo-merry-something-to-you",
@@ -1049,7 +1214,12 @@
     ],
     "quantity": 4000,
     "upc": "081227808884",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19255"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19255",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "disclosure-the-singles-vol-2",
@@ -1073,7 +1243,11 @@
     ],
     "quantity": 2500,
     "upc": "602478550683",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19397"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19397",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "doctor-who-the-last-voyage",
@@ -1087,7 +1261,11 @@
     "artFilename": "doctor-who-the-last-voyage.jpg",
     "quantity": 1200,
     "upc": "5014797913226",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19324"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19324",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "doug-katsaros-the-tick-ost",
@@ -1104,7 +1282,10 @@
     ],
     "quantity": 2000,
     "upc": "643157454571",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19323"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19323",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "dr-dre-compton-a-soundtrack-by-dr-dre-instrumental-edition",
@@ -1139,7 +1320,12 @@
     ],
     "quantity": 3500,
     "upc": "602478510175",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19398"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19398",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "dwight-yoakam-and-then-i-wrote-the-first-three-albums-of-the-90s",
@@ -1208,7 +1394,12 @@
     ],
     "quantity": 2745,
     "upc": "603497818914",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19256"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19256",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "dying-fetus-into-the-cesspool",
@@ -1225,7 +1416,12 @@
     ],
     "quantity": 1000,
     "upc": "781676548712",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19382"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19382",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "elton-john-brandi-carlile-who-believes-in-angels-live-at-the-london-palladium",
@@ -1263,7 +1459,12 @@
     ],
     "quantity": 4000,
     "upc": "602478780547",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19383"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19383",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "en-vogue-born-to-sing",
@@ -1290,7 +1491,11 @@
     ],
     "quantity": 1700,
     "upc": "664425275834",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19229"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19229",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "eric-burdon-war-the-very-best-of-eric-burdon-war",
@@ -1324,7 +1529,12 @@
     ],
     "quantity": 2500,
     "upc": "081227808532",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19257"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19257",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "eric-carr-from-kiss-rockology-the-liquid-vinyl-numbered-edition",
@@ -1341,7 +1551,12 @@
     ],
     "quantity": 2000,
     "upc": "819514012917",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19346"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19346",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "eric-carr-from-kiss-unfinished-business-the-liquid-vinyl-numbered-edition",
@@ -1358,7 +1573,12 @@
     ],
     "quantity": 2000,
     "upc": "819514012924",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19347"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19347",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "fleetwood-mac-fleetwood-mac-live-1975",
@@ -1387,7 +1607,12 @@
     ],
     "quantity": 5000,
     "upc": "081227809331",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19258"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19258",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "fred-again-actual-life-2-piano-live-20th-march-2022-irl004",
@@ -1404,7 +1629,12 @@
     ],
     "quantity": 2000,
     "upc": "5021732551764",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19310"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19310",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "fred-again-actual-life-3-piano-live-22nd-december-2022-irl005",
@@ -1418,7 +1648,12 @@
     "artFilename": "fred-again-actual-life-3-piano-live-22nd-december-2022-irl005.jpg",
     "quantity": 2000,
     "upc": "5021732551771",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19405"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19405",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "fred-again-actual-life-piano-live-20th-november-2024-irl003",
@@ -1435,7 +1670,12 @@
     ],
     "quantity": 2000,
     "upc": "5021732551757",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19309"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19309",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "g-love-special-sauce-ode-to-r-l-boyce",
@@ -1461,7 +1701,10 @@
     ],
     "quantity": 4000,
     "upc": "784085104777",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19357"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19357",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "george-harrison-living-in-the-material-world",
@@ -1490,7 +1733,12 @@
     ],
     "quantity": 5500,
     "upc": "4099964178777",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19338"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19338",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "ghost-note-fortified",
@@ -1507,7 +1755,10 @@
     ],
     "quantity": 1500,
     "upc": "784085104128",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19315"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19315",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "ghost-skeleta",
@@ -1535,7 +1786,11 @@
     ],
     "quantity": 5000,
     "upc": "888072722880",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19370"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19370",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "glorilla-ehhthang-ehhthang",
@@ -1566,7 +1821,11 @@
     ],
     "quantity": 5000,
     "upc": "602478464607",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19399"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19399",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "good-kid-good-kid-1-2-3-4",
@@ -1610,7 +1869,11 @@
     ],
     "quantity": 1700,
     "upc": "829982223357",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19322"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19322",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "grateful-dead-on-the-back-porch-vol-2",
@@ -1633,7 +1896,12 @@
     ],
     "quantity": 4300,
     "upc": "081227808051",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19261"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19261",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "grateful-dead-the-warfield-san-francisco-ca-oct-4-6-1980",
@@ -1668,7 +1936,12 @@
     ],
     "quantity": 6000,
     "upc": "081227808075",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19259"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19259",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "grateful-dead-the-warfield-san-francisco-ca-oct-4-6-1980-2",
@@ -1682,7 +1955,12 @@
     "artFilename": "grateful-dead-the-warfield-san-francisco-ca-oct-4-6-1980-2.jpg",
     "quantity": 4500,
     "upc": "603497811038",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19260"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19260",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "icona-pop-i-love-it-feat-charli-xcx",
@@ -1696,7 +1974,12 @@
     "artFilename": "icona-pop-i-love-it-feat-charli-xcx.jpg",
     "quantity": 4400,
     "upc": "081227808556",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19262"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19262",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "illenium-in-my-arms-refuge",
@@ -1710,7 +1993,10 @@
     "artFilename": "illenium-in-my-arms-refuge.jpg",
     "quantity": 3000,
     "upc": "602478661235",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19437"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19437",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "in-flames-breathing-fire-in-flames-live-2024",
@@ -1724,7 +2010,12 @@
     "artFilename": "in-flames-breathing-fire-in-flames-live-2024.jpg",
     "quantity": 2250,
     "upc": "4065629750411",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19236"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19236",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "inxs-live-from-royal-albert-hall-london-1986",
@@ -1754,7 +2045,12 @@
     ],
     "quantity": 3000,
     "upc": "603497819171",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19263"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19263",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "james-bay-chaos-and-the-calm",
@@ -1784,7 +2080,12 @@
     ],
     "quantity": 2000,
     "upc": "602478599064",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19387"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19387",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "jazz-sabbath-jazz-sabbath-live",
@@ -1811,7 +2112,11 @@
     ],
     "quantity": 2750,
     "upc": "7428470975445",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19293"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19293",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "jelly-roll-beautifully-broken-pickin-up-the-pieces",
@@ -1842,7 +2147,12 @@
     ],
     "quantity": 8000,
     "upc": "602478661259",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19390"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19390",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "jeremy-zuckerman-avatar-the-last-airbender-book-1-water-music-from-the-animated-series",
@@ -1894,7 +2204,11 @@
     ],
     "quantity": 5000,
     "upc": "602478520006",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19391"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19391",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "jesse-sykes-the-sweet-hereafter-forever-ive-been-being-born",
@@ -1920,7 +2234,10 @@
     ],
     "quantity": 1300,
     "upc": "880872031612",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19366"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19366",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "jhene-aiko-guidance-sun-son",
@@ -1938,7 +2255,11 @@
     ],
     "quantity": 1500,
     "upc": "602478652257",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19394"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19394",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "john-debney-the-spongebob-movie-sponge-out-of-water-10th-anniversary-edition",
@@ -1972,7 +2293,11 @@
     ],
     "quantity": 2000,
     "upc": "888072669239",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19371"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19371",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "john-lee-hooker-chill-out-30th-anniversary",
@@ -2002,7 +2327,12 @@
     ],
     "quantity": 1500,
     "upc": "4099964182163",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19339"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19339",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "jonathan-richman-you-must-ask-the-heart-30th-anniversary-edition",
@@ -2033,7 +2363,12 @@
     ],
     "quantity": 1600,
     "upc": "888072712034",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19372"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19372",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "joni-mitchell-rolling-thunder-revue",
@@ -2065,7 +2400,12 @@
     ],
     "quantity": 5500,
     "upc": "081227809133",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19264"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19264",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "jorma-kaukonen-wabash-avenue",
@@ -2082,7 +2422,12 @@
     ],
     "quantity": 2000,
     "upc": "819514012887",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19317"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19317",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "jorma-kaukonen-wabash-avenue-2",
@@ -2099,7 +2444,12 @@
     ],
     "quantity": 1000,
     "upc": "819514012894",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19318"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19318",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "junior-m-a-f-i-a-been-gettin-money-the-get-money-30th-anniversary-12",
@@ -2123,7 +2473,12 @@
     ],
     "quantity": 3000,
     "upc": "081227808402",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19265"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19265",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "kesha-holiday-road",
@@ -2141,7 +2496,12 @@
     ],
     "quantity": 1750,
     "upc": "5021732577122",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19237"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19237",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "king-gizzard-the-lizard-wizard-live-in-24",
@@ -2159,7 +2519,12 @@
     ],
     "quantity": 1500,
     "upc": "634457217171",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19295"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19295",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "koh-nakagawa-tokyo-gore-police",
@@ -2173,7 +2538,11 @@
     "artFilename": "koh-nakagawa-tokyo-gore-police.jpg",
     "quantity": 900,
     "upc": "705438898976",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19287"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19287",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "la-luz-extra-extra",
@@ -2194,7 +2563,10 @@
     ],
     "quantity": 1000,
     "upc": "098787171105",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19312"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19312",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "ladytron-nightlife",
@@ -2225,7 +2597,11 @@
     ],
     "quantity": 2500,
     "upc": "067003176712",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19352"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19352",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "larry-coryell-the-eleventh-house-riviera-76",
@@ -2242,7 +2618,12 @@
     ],
     "quantity": 2000,
     "upc": "3700477840563",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19319"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19319",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "larry-june-2-chainz-the-alchemist-life-is-beautiful-chopped-not-slopped",
@@ -2256,7 +2637,11 @@
     "artFilename": "larry-june-2-chainz-the-alchemist-life-is-beautiful-chopped-not-slopped.jpg",
     "quantity": 1200,
     "upc": "199316155204",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19316"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19316",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "larry-mullins-mike-watt-we-will-fall",
@@ -2274,7 +2659,11 @@
     ],
     "quantity": 500,
     "upc": "711574944316",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19289"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19289",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "led-zeppelin-trampled-under-foot",
@@ -2292,7 +2681,12 @@
     ],
     "quantity": 6100,
     "upc": "603497815326",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19428"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19428",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "lester-young-lester-leaps-in-live-at-birdland-1951-1952",
@@ -2312,7 +2706,11 @@
     ],
     "quantity": 1500,
     "upc": "810177215820",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19301"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19301",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "linda-perry-in-flight",
@@ -2332,7 +2730,12 @@
     ],
     "quantity": 1100,
     "upc": "759656043717",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19297"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19297",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "linda-ronstadt-the-early-years",
@@ -2366,7 +2769,11 @@
     ],
     "quantity": 1000,
     "upc": "784300321828",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19356"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19356",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "little-brother-the-minstrel-show-20th-anniversary-deluxe-edition",
@@ -2439,7 +2846,11 @@
     ],
     "quantity": 1500,
     "upc": "706091207853",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19230"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19230",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "longineu-parsons-longineu-parsons",
@@ -2462,7 +2873,10 @@
     ],
     "quantity": 1500,
     "upc": "780661010012",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19314"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19314",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "love-the-complete-elektra-albums",
@@ -2476,7 +2890,12 @@
     "artFilename": "love-the-complete-elektra-albums.jpg",
     "quantity": 2000,
     "upc": "081227808433",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19266"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19266",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "madness-hit-parade",
@@ -2507,7 +2926,10 @@
     ],
     "quantity": 3000,
     "upc": "5063720110065",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19327"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19327",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "maitreya-kali-craig-smith-apache-inca-deluxe-box-set",
@@ -2525,7 +2947,11 @@
     ],
     "quantity": 400,
     "upc": "810137042138",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19345"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19345",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "marcus-king-no-room-for-blue",
@@ -2555,7 +2981,12 @@
     ],
     "quantity": 3500,
     "upc": "602478715723",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19392"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19392",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "matt-berninger-get-sunk-at-union-chapel-live",
@@ -2577,7 +3008,12 @@
     ],
     "quantity": 1900,
     "upc": "888072723122",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19373"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19373",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "miles-davis-live-at-the-plugged-nickel-december-23-1965-second-set",
@@ -2613,7 +3049,12 @@
     ],
     "quantity": 5900,
     "upc": "198029412611",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19246"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19246",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "mister-romantic-dream-a-little-dream-of-me",
@@ -2630,7 +3071,11 @@
       "B: It's Only A Paper Moon (2:19)"
     ],
     "upc": "617308096484",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19235"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19235",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "montrose-sammy-hagar-live-1973-ksan-radio-session",
@@ -2647,7 +3092,10 @@
     ],
     "quantity": 1500,
     "upc": "829421557784",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19365"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19365",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "morgan-wade-the-party-is-over-last-call",
@@ -2670,7 +3118,11 @@
     ],
     "quantity": 1000,
     "upc": "198029850611",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19247"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19247",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "motley-crue-home-sweet-home",
@@ -2688,7 +3140,12 @@
     ],
     "quantity": 2500,
     "upc": "4099964158779",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19340"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19340",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "motorhead-live-at-brixton-87",
@@ -2718,7 +3175,12 @@
     ],
     "quantity": 2500,
     "upc": "4099964172829",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19341"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19341",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "municipal-waste-massive-aggressive",
@@ -2749,7 +3211,11 @@
     ],
     "quantity": 1000,
     "upc": "5055006537567",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19331"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19331",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "neil-frances-took-a-while-stay-strong-play-long",
@@ -2766,7 +3232,11 @@
     ],
     "quantity": 1500,
     "upc": "067003174015",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19353"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19353",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "nico-live-in-reims-cathedral-1974",
@@ -2783,7 +3253,12 @@
     ],
     "quantity": 2000,
     "upc": "3700477839499",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19320"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19320",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "o-a-r-live-from-madison-square-garden",
@@ -2794,7 +3269,10 @@
     "category": "exclusive",
     "description": "",
     "discogsMasterId": 4124053,
-    "artFilename": "o-a-r-live-from-madison-square-garden.jpg"
+    "artFilename": "o-a-r-live-from-madison-square-garden.jpg",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "ol-dirty-bastard-shimmy-shimmy-ya-brooklyn-zoo",
@@ -2821,7 +3299,12 @@
     ],
     "quantity": 3000,
     "upc": "081227808655",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19268"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19268",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "old-in-the-way-live-at-sonoma-state-11-4-73",
@@ -2860,7 +3343,10 @@
     ],
     "quantity": 5500,
     "upc": "880882675714",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19359"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19359",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "olivia-newton-john-xanadu-live-remixed",
@@ -2878,7 +3364,10 @@
     ],
     "quantity": 2000,
     "upc": "792755908969",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19360"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19360",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "ottto-sweaty-pool",
@@ -2898,7 +3387,11 @@
     ],
     "quantity": 500,
     "upc": "711574976119",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19290"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19290",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "pelican-what-we-all-come-to-need-ephemeral",
@@ -2933,7 +3426,11 @@
     ],
     "quantity": 1600,
     "upc": "880872211014",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19336"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19336",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "phil-collins-12ers",
@@ -2957,7 +3454,12 @@
     ],
     "quantity": 3500,
     "upc": "081227941772",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19269"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19269",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "post-malone-long-bed",
@@ -2984,7 +3486,12 @@
     ],
     "quantity": 5000,
     "upc": "602478599026",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19388"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19388",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "prince-the-revolution-around-the-world-in-a-day",
@@ -3025,7 +3532,12 @@
     ],
     "quantity": 1985,
     "upc": "198029337075",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19248"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19248",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "rahsaan-roland-kirk-seek-listen-live-at-the-penthouse",
@@ -3056,7 +3568,11 @@
     ],
     "quantity": 1200,
     "upc": "617270123027",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19333"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19333",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "rahsaan-roland-kirk-vibrations-in-the-village-live-at-the-village-gate",
@@ -3070,7 +3586,11 @@
     "artFilename": "rahsaan-roland-kirk-vibrations-in-the-village-live-at-the-village-gate.jpg",
     "quantity": 1200,
     "upc": "617270123010",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19434"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19434",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "ramones-live-at-cbgb-1977",
@@ -3107,7 +3627,12 @@
     ],
     "quantity": 6000,
     "upc": "081227808785",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19270"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19270",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "randy-newman-trouble-in-paradise-demos",
@@ -3138,7 +3663,12 @@
     ],
     "quantity": 3500,
     "upc": "081227808594",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19271"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19271",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "ratt-invasion-of-your-privacy-40th-anniversary",
@@ -3157,7 +3687,12 @@
     ],
     "quantity": 2000,
     "upc": "4099964162073",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19342"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19342",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "ray-barretto-together",
@@ -3183,7 +3718,11 @@
     ],
     "quantity": 1800,
     "upc": "888072714366",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19374"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19374",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "robbie-robertson-filmworks-insomnia",
@@ -3214,7 +3753,12 @@
     ],
     "quantity": 1800,
     "upc": "810075115833",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19304"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19304",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "role-model-kansas-anymore-the-longest-goodbye",
@@ -3256,7 +3800,11 @@
     ],
     "quantity": 3000,
     "upc": "602478558184",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19384"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19384",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "ronnie-daddario-written-by-ronnie-daddario",
@@ -3285,7 +3833,12 @@
     ],
     "quantity": 1400,
     "upc": "810075115789",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19305"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19305",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "seals-crofts-greatest-hits",
@@ -3315,7 +3868,12 @@
     ],
     "quantity": 3000,
     "upc": "081227809041",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19273"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19273",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "season-to-risk-in-a-perfect-world",
@@ -3342,7 +3900,11 @@
     ],
     "quantity": 1500,
     "upc": "810096658456",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19241"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19241",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "sierra-ferrell-trail-of-flowers",
@@ -3372,7 +3934,12 @@
     ],
     "quantity": 2000,
     "upc": "888072716964",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19375"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19375",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "sleigh-bells-treats",
@@ -3390,7 +3957,12 @@
     ],
     "quantity": 1500,
     "upc": "810090097244",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19298"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19298",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "slo-burn-amusing-the-amazing",
@@ -3410,7 +3982,11 @@
     ],
     "quantity": 1500,
     "upc": "711574967919",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19233"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19233",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "son-volt-trace-30th-anniversary",
@@ -3447,7 +4023,12 @@
     ],
     "quantity": 3000,
     "upc": "081227809232",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19274"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19274",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "sonny-terry-and-brownie-mcghee-live-from-the-ash-grove",
@@ -3465,7 +4046,11 @@
     ],
     "quantity": 1200,
     "upc": "083535039257",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19231"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19231",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "soul-coughing-ruby-vroom-remixes",
@@ -3491,7 +4076,11 @@
     ],
     "quantity": 1000,
     "upc": "199538168709",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19380"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19380",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "spinal-tap-the-end-continues-rsd-excl-vinyl",
@@ -3523,7 +4112,11 @@
     ],
     "quantity": 2000,
     "upc": "602478848858",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19385"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19385",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "sugar-copper-blue-the-singles-collection",
@@ -3567,7 +4160,12 @@
     ],
     "quantity": 1500,
     "upc": "4099964174588",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19343"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19343",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "t-bone-walker-t-bone-blues-expanded",
@@ -3603,7 +4201,12 @@
     ],
     "quantity": 3000,
     "upc": "081227808778",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19276"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19276",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "talking-heads-tentative-decisions-demos-live",
@@ -3632,7 +4235,12 @@
     ],
     "quantity": 7500,
     "upc": "081227809003",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19275"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19275",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "tangerine-dream-live-at-place-des-arts-montreal-april-10-1977",
@@ -3649,7 +4257,12 @@
     ],
     "quantity": 1500,
     "upc": "3700477839314",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19321"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19321",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-b-52s-wild-planet",
@@ -3660,7 +4273,11 @@
     "category": "exclusive",
     "description": "",
     "discogsMasterId": null,
-    "artFilename": "the-b-52s-wild-planet.jpg"
+    "artFilename": "the-b-52s-wild-planet.jpg",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "the-band-jericho",
@@ -3688,7 +4305,12 @@
     ],
     "quantity": 1000,
     "upc": "810162111557",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19395"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19395",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-dead-milkmen-big-lizard-in-my-backyard-40th-anniversary",
@@ -3725,7 +4347,11 @@
     ],
     "quantity": 3000,
     "upc": "760137181231",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19288"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19288",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "the-dillinger-escape-plan-under-the-running-board",
@@ -3742,7 +4368,12 @@
     ],
     "quantity": 1600,
     "upc": "781676763818",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19381"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19381",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-doors-live-in-copenhagen-1968",
@@ -3774,7 +4405,12 @@
     ],
     "quantity": 5300,
     "upc": "081227808419",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19279"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19279",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-english-beat-the-beat-at-the-bbc",
@@ -3817,7 +4453,12 @@
     ],
     "quantity": 4000,
     "upc": "603497818877",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19278"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19278",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-flaming-lips-yoshimi-battles-the-pink-robots-live-at-the-zoo-amphitheatre-oklahoma-city-august-30-2024",
@@ -3844,7 +4485,12 @@
     ],
     "quantity": 4000,
     "upc": "081227806996",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19280"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19280",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-head-and-the-heart-ghosts-in-the-machinery",
@@ -3858,7 +4504,11 @@
     "artFilename": "the-head-and-the-heart-ghosts-in-the-machinery.jpg",
     "quantity": 2500,
     "upc": "602478714269",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19438"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19438",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "the-notorious-b-i-g-big-poppa-remix",
@@ -3883,7 +4533,12 @@
     ],
     "quantity": 3500,
     "upc": "081227808648",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19281"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19281",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "the-rolling-stones-their-satanic-majesties-request",
@@ -3911,7 +4566,11 @@
     ],
     "quantity": 6000,
     "upc": "018771226611",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19367"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19367",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "the-stranglers-rattus-norvegicus-2025-remaster",
@@ -3940,7 +4599,11 @@
     ],
     "quantity": 2400,
     "upc": "5021732847782",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19282"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19282",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "thievery-corporation-radio-retaliation",
@@ -3976,7 +4639,10 @@
     ],
     "quantity": 3000,
     "upc": "792755872062",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19335"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19335",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "todd-rundgren-a-capella",
@@ -4002,7 +4668,12 @@
     ],
     "quantity": 2500,
     "upc": "081227809249",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19306"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19306",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "tom-petty-the-heartbreakers-live-anthology-album-art-tee",
@@ -4016,7 +4687,11 @@
     "artFilename": "tom-petty-the-heartbreakers-live-anthology-album-art-tee.jpg",
     "quantity": 800,
     "upc": "616948916503",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19292"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19292",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "tom-petty-the-heartbreakers-the-live-anthology-from-the-vaults-vol-1",
@@ -4050,7 +4725,12 @@
     ],
     "quantity": 7500,
     "upc": "093624830399",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19348"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19348",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "touche-amore-chasing-brightness-the-complete-bbc-sessions-2011-2025",
@@ -4090,7 +4770,12 @@
     ],
     "quantity": 1800,
     "upc": "4099964175264",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19344"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19344",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "van-halen-live-at-wembley-1995",
@@ -4114,7 +4799,12 @@
     ],
     "quantity": 6000,
     "upc": "081227809195",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19283"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19283",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-flowers-in-the-afternoon-late-1960s-sunshine",
@@ -4128,7 +4818,12 @@
     "artFilename": "various-artists-flowers-in-the-afternoon-late-1960s-sunshine.jpg",
     "quantity": 1600,
     "upc": "888072708327",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19376"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19376",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-jazz-dispensary-green-bullets",
@@ -4156,7 +4851,12 @@
     ],
     "quantity": 4100,
     "upc": "888072708310",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19377"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19377",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-metal-machine-music-power-to-consume-vol-1",
@@ -4182,7 +4882,11 @@
     ],
     "quantity": 2100,
     "upc": "198029475111",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19249"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19249",
+    "markets": [
+      "us",
+      "de"
+    ]
   },
   {
     "id": "various-artists-punk-goes-acoustic",
@@ -4210,7 +4914,12 @@
     ],
     "quantity": 1700,
     "upc": "888072718166",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19378"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19378",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-rent-original-motion-picture-soundtrack",
@@ -4258,7 +4967,12 @@
     ],
     "quantity": 4500,
     "upc": "081227809157",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19272"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19272",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-rock-the-plaza-concert-to-save-the-historic-plaza-theatre-in-palm-springs",
@@ -4294,7 +5008,12 @@
     ],
     "quantity": 1200,
     "upc": "810075115888",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19303"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19303",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-watchmen-music-from-the-motion-picture",
@@ -4322,7 +5041,12 @@
     ],
     "quantity": 3500,
     "upc": "081227808679",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19284"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19284",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "various-artists-whats-this-world-coming-to-garage-rock-from-the-sun-records-vault",
@@ -4354,7 +5078,10 @@
     ],
     "quantity": 1500,
     "upc": "015047816163",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19361"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19361",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "various-artists-wicked-for-good-the-soundtrack",
@@ -4385,7 +5112,12 @@
     ],
     "quantity": 15000,
     "upc": "602478663611",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19393"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19393",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "vince-guaraldi-trio-a-charlie-brown-christmas-60th-anniversary-pop-up-gatefold-lp",
@@ -4416,7 +5148,12 @@
     ],
     "quantity": 4000,
     "upc": "888072713352",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19379"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19379",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "voivod-lost-machine-live",
@@ -4433,7 +5170,10 @@
     ],
     "quantity": 900,
     "upc": "732131699166",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19429"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19429",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "warren-zevon-epilogue-live-at-the-edmonton-folk-music-festival",
@@ -4467,7 +5207,12 @@
     ],
     "quantity": 2200,
     "upc": "810075115840",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19238"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19238",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "ween-shinola-vol-1",
@@ -4495,7 +5240,12 @@
     ],
     "quantity": 6000,
     "upc": "081227808136",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19285"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19285",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "wicked-cr8005f-ew-emerald-wicked-cruiser-turntable",
@@ -4509,7 +5259,10 @@
     "artFilename": "wicked-cr8005f-ew-emerald-wicked-cruiser-turntable.jpg",
     "quantity": 2500,
     "upc": "710244264839",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19436"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19436",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "wicked-cr8005f-pw-pink-wicked-cruiser-turntable",
@@ -4523,7 +5276,10 @@
     "artFilename": "wicked-cr8005f-pw-pink-wicked-cruiser-turntable.jpg",
     "quantity": 2500,
     "upc": "710244264846",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19435"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19435",
+    "markets": [
+      "us"
+    ]
   },
   {
     "id": "wilco-jeff-tweedy-daniel-johnston-dbpm-15",
@@ -4553,7 +5309,12 @@
     ],
     "quantity": 3400,
     "upc": "051497492533",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19250"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19250",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "witch-fools-ride",
@@ -4577,7 +5338,11 @@
     ],
     "quantity": 1400,
     "upc": "659457529116",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19294"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19294",
+    "markets": [
+      "us",
+      "ca"
+    ]
   },
   {
     "id": "young-fresh-fellows-loft",
@@ -4595,7 +5360,12 @@
     ],
     "quantity": 750,
     "upc": "634457222687",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19286"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19286",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ]
   },
   {
     "id": "yusef-lateef-golden-flower-live-in-sweden",
@@ -4609,6 +5379,10 @@
     "artFilename": "yusef-lateef-golden-flower-live-in-sweden.jpg",
     "quantity": 1750,
     "upc": "8435395504970",
-    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19362"
+    "rsdUrl": "https://recordstoreday.com/SpecialRelease/19362",
+    "markets": [
+      "us",
+      "de"
+    ]
   }
 ]
