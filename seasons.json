@@ -25,7 +25,7 @@
     "status": "past",
     "releasesUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2026-april/releases.json",
     "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2026-april/art/",
-    "contentUpdatedAt": "2027-01-02T03:45:01.531Z",
+    "contentUpdatedAt": "2027-01-02T04:08:35.071Z",
     "markets": [
       "us",
       "uk",
@@ -40,7 +40,14 @@
     "date": "2025-11-28",
     "status": "past",
     "releasesUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-november/releases.json",
-    "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-november/art/"
+    "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-november/art/",
+    "contentUpdatedAt": "2027-01-02T06:45:06.317Z",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ],
+    "extrasUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-november/extras.json"
   },
   {
     "id": "2025-april",
