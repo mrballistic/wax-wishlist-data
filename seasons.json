@@ -55,6 +55,13 @@
     "date": "2025-04-12",
     "status": "past",
     "releasesUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-april/releases.json",
-    "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-april/art/"
+    "artBaseUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-april/art/",
+    "contentUpdatedAt": "2027-01-02T06:21:55.016Z",
+    "markets": [
+      "us",
+      "ca",
+      "de"
+    ],
+    "extrasUrl": "https://raw.githubusercontent.com/mrballistic/wax-wishlist-data/main/releases/2025-april/extras.json"
   }
 ]
