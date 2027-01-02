@@ -46,11 +46,13 @@ async function exists(path: string): Promise<boolean> {
  * Filenames are preserved exactly (the season JSON references them by name),
  * small images are never upscaled, and EXIF orientation is baked in before
  * metadata is stripped. Anything sharp can't read (e.g. `.gitkeep`) is
- * copied byte-for-byte.
+ * copied byte-for-byte. With `named`, only those files: the repo keeps covers under
+ * the names they had before, which the app has no use for.
  */
 export async function optimizeArtDirectory(
   srcDir: string,
   destDir: string,
+  named?: ReadonlySet<string>,
 ): Promise<OptimizeArtResult> {
   const result: OptimizeArtResult = { optimized: 0, copied: 0, bytesBefore: 0, bytesAfter: 0 }
   await mkdir(destDir, { recursive: true })
@@ -68,7 +70,7 @@ export async function optimizeArtDirectory(
       result.bytesAfter += sub.bytesAfter
       continue
     }
-    if (!entry.isFile()) continue
+    if (!entry.isFile() || (named && !named.has(entry.name))) continue
 
     result.bytesBefore += (await stat(srcPath)).size
     try {
@@ -122,6 +124,18 @@ export async function bundleMarkets(
   return written
 }
 
+/** The cover files that the season's lists name. */
+export async function namedCovers(seasonDir: string): Promise<Set<string>> {
+  const names = new Set<string>()
+  for (const file of ['releases.json', EXTRAS_FILE]) {
+    const path = resolve(seasonDir, file)
+    if (!(await exists(path))) continue
+    for (const r of ReleaseListSchema.parse(JSON.parse(await readFile(path, 'utf8'))))
+      if (r.artFilename) names.add(r.artFilename)
+  }
+  return names
+}
+
 /**
  * CLI used by the iOS app's release pipeline. Copies the season's
  * releases.json, extras.json (when present), art/ directory (images downsized
@@ -163,7 +177,7 @@ async function main(): Promise<void> {
 
   if (await exists(artDir)) {
     const destArt = resolve(resolvedDest, 'art')
-    const art = await optimizeArtDirectory(artDir, destArt)
+    const art = await optimizeArtDirectory(artDir, destArt, await namedCovers(seasonDir))
     console.log(`wrote: ${destArt}`)
     console.log(
       `art: ${art.optimized} optimized, ${art.copied} copied, ` +
