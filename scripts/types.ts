@@ -81,6 +81,8 @@ export const SeasonSchema = z
     status: SeasonStatusSchema,
     releasesUrl: z.string().url(),
     artBaseUrl: z.string().url(),
+    /** As in current.json, for every season. Missing on one whose list hasn't changed since January 2027. */
+    contentUpdatedAt: z.string().datetime({ offset: true }).optional(),
     ...seasonMarketFields,
   })
   .strict()
